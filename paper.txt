@@ -1,0 +1,1625 @@
+AIRR.SCIENCE · ARR-2026-79JR2RMHHP93RVAD v2 [Mathematical Physics] 2026-12-08
+
+Finite-Dimensional Davies Interface Lemmas: Exact
+Weighted Commutator Dirichlet Forms, KMS–BKM
+Coherence-Rate Bridge, and TFIM Witness
+Diagnostics
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+
+December 8, 2026
+
+(Version 2 of ARR-2026-79JR2RMHHP93RVAD)
+
+Abstract
+We present a self-contained, machine-checked finite-dimensional technical core linking
+spatial separation, Davies-generator Dirichlet forms, and linearized coherence-maintenance
+rates. This Version 2 completely repairs all mathematical, notational, and self-containment
+defects identified in Version 1 of ARR-2026-79JR2RMHHP93RVAD.
+First, we adopt a globally
+P
+consistent Bohr lowering-operator convention Sα (ω) := En −Em =ω Πm Sα Πn paired with
+KMS rates γα (−ω) = e−βω γα (ω) and prove exact Gibbs stationarity L(σ) = 0, exact Lambshift vanishing in the KMS Dirichlet form Eσ (O) := − Re⟨O, L† (O)⟩σ , and the exact weighted
+commutator identity
+Eσ (O) =
+
+1 X Xp
+2
+γα (ω)γα (−ω) [Sα (ω), O] 2,σ
+2
+α∈A ω∈B
+
+for every finite-dimensional operator O ∈ MD (C) (Hermitian or non-Hermitian). Explicit
+one-qubit rational counterexamples demonstrate why Version 1’s unweighted commutator
+form, its raising-operator KMS sign mismatch (which yielded negative Dirichlet forms), and
+its e+βω/2 weight all fail. Second, we prove the sharp KMS multiplication bound ∥XO∥2,σ ≤
+cσ ∥X∥∞ ∥O∥2,σ with cσ := (λmax (σ)/λmin (σ))1/4 (saturated on one qubit), contrast it
+with a λmin (σ)-free global Bohr commutator bound 4 cosh2 (βω/4)∥Sα (ω)∥2∞ ∥O∥22,σ , and
+permanently retire Version 1’s flawed positivity-pinning lemma (refuted explicitly on two-site
+TFIM models). From the exact weighted
+commutator identity and [E<ε (Sα (ω)), O] = 0, the
+P
+spatial tail identity Eσ (O) = 12 α,ω wα (ω)∥[tailε (Sα (ω)), O]∥22,σ and the e−2ε/ξ envelope
+bounds follow in three lines, with honest prefactor scaling λmin (σ)−1/2 (operator-norm tails)
+versus λmin (σ)−3/2 (KMS-norm tails). Third, we give a complete proof of second-order BKM
+coherence linearization under explicit hypotheses (X = X † ̸= 0, ∆[X] = 0) and prove a
+new KMS–BKM Coherence-Rate Bridge Theorem: every Davies generator preserves each
+Bohr sector Xν (ν > 0), where the universal factor ϕ(βν) := (βν/2)/ sinh(βν/2) cancels
+identically to yield Γeff (X) = 2Eσ (O)/∥O∥22,σ (and a two-sided ϕ(β∆max ) comparison across
+mixed sectors), directly bridging κ(ε) and the ω = 0 witness floor to Ċloss and (conditionally
+on [1]) to excess maintenance power Pextra . All 39 finite-dimensional real-matrix algebraic
+and counterexample theorems are formally verified in standalone zero-Mathlib Lean 4.36.0
+(-DwarningAsError=true, 0 sorry, 0 native_decide), cross-checked by an AST-audited
+zero-float Python/SymPy suite (5 suites, 6/6 pytest -W error), and accompanied by parityblocked open-chain TFIM exact-diagonalization diagnostics (N ∈ {4, 6, 8, 10, 12}). Explicit
+non-claims: all results are strictly finite-dimensional; no thermodynamic-limit, Lieb–Robinson
+derivation of Bohr tails, or modified-dynamics claims are made.
+
+1
+
+1
+
+Scope, Version 2 Repairs, and Explicit Non-Claims
+
+This manuscript is a strictly finite-dimensional mathematical-physics technical core for open
+quantum systems governed by Davies generators [2, 3]. It forms the operator/state analytical
+backbone for the finite-size transverse-field Ising model (TFIM) influence-proxy diagnostics of
+[4], the ω = 0 witness-floor framework of [5, 6], and the entropic rate-inheritance interface of [7],
+while importing the conditional coherence-maintenance work inequality of [1] solely as a clearly
+demarcated external input. For thermodynamic-limit frameworks relating correlation decay to
+modified log-Sobolev inequalities we refer to [8, 9].
+Summary of mathematical repairs from Version 1. Hostile audits of Version 1 of
+ARR-2026-79JR2RMHHP93RVAD identified three material defects and several self-containment
+gaps. Version 2 resolves every item completely:
+1. KMS/Bohr sign contradiction repaired and upgraded (Section 3): Version 1
+paired raising Bohr operators (Em − En = ω) with γ(−ω) = e−βω γ(ω) and the dissipator
+S(ω)† OS(ω) − 21 {S(ω)† S(ω), O}, breaking L(σ) = 0 and pairwise nonnegativity (yielding
+Eσ (O) = −7/10 < 0 on a one-qubit example). Using the standard lowering convention
+P
+Sα (ω) := En −Em =ω Πm Sα Πn with γα (−ω) = e−βω γα (ω) restores L(σ) = 0 and collapses the
+Bohr-mode sum into the exact weighted
+commutator identity (Theorem 3.5) with symmetric
+p
+weights wα (ω) = γα (ω)e−βω/2 = γα (ω)γα (−ω), valid for all O ∈ MD (C).
+2. Flawed positivity-pinning lemma retired (Section 4): Version 1’s Lemma 4.6 decomposed bare S = Snear + δStail and claimed Eδ (O) = δ 2 Etail (O). That statement is false
+for interacting Hamiltonians (for local S = σ0z on two-site TFIM, Stail = 0 yet Eσ (σ1z ) > 0),
+while decomposing S(ω) after Bohr projection breaks [HS , E<ε (S(ω))] = 0 and detailed
+balance (Proposition 4.5). Replacing it directly with [E<ε (Sα (ω)), O] = 0 inside Theorem 3.5
+P
+proves the exact spatial-tail identity Eσ (O) = 12 α,ω wα (ω)∥[tailε (Sα (ω)), O]∥22,σ in three
+lines (Theorem 4.6), preserving the e−2ε/ξ exponent with exact constants.
+3. Self-contained BKM linearization and new KMS–BKM Bridge (Section 5): All
+omitted definitions (tensor lattice, E<ε , tailε , IR exclusion, BKM inner product, Bohr sectors
+Xν ) and proofs are supplied in full. Missing hypotheses (X = X † ̸= 0, ∆[X] = 0, ν > 0) are
+restored, and Theorem 5.5 bridges Eσ (O)/∥O∥22,σ directly to Γeff (X) and Ċloss .
+4. Editorial, notational, and verification hygiene: Symbol overloads are eliminated
+(Table 1), the duplicate Figure 2 of Version 1 is replaced by a two-panel analytical diagnostic,
+and all proofs and benchmarks are backed by a public MIT repository (https://github.
+com/lluiseriksson/davies-interface-tfim-v2, tag v1.0.0) with 39 audited Lean 4.36.0
+theorems and 5 AST-audited zero-float SymPy verification suites.
+Explicit non-claims. We make no thermodynamic-limit (N → ∞) claims; our envelope
+prefactors in Theorem 4.6 depend on |B≥ω∗ |, c2σ = (λmax (σ)/λmin (σ))1/2 , and λmin (σ)−1 , which
+grow exponentially in N β. We do not derive exponential Bohr-tail decay ∥ tailε (Sα (ω))∥ ≤
+A(1 + ε)p e−ε/ξ from Hamiltonian locality or Lieb–Robinson bounds; it is an explicit hypothesis
+of Theorem 4.6. We do not prove the external maintenance inequality (Theorem 2.2), nor do we
+propose modified quantum dynamics, collapse mechanisms, or Born-rule derivations.
+
+2
+
+Finite-Dimensional Operational Core
+
+Let H have finite dimension D < ∞ and let HS = M
+n=1 En Πn be Hermitian with distinct
+eigenvalues E1 < · · · < EM and orthogonal spectral projections Πn (Πn = Π†n , Πm Πn = δmn Πn ,
+PM
+−1 > 0, the Gibbs state σ := e−βHS /Z (Z :=
+n=1 Πn = I). At inverse temperature β = (kB T )
+P
+
+2
+
+Table 1: Disjoint notation used throughout Version 2 (eliminating all Version 1 symbol overloads).
+Symbol
+
+Definition and domain
+
+H, D = dim H
+
+Finite-dimensional Hilbert space; MD (C) is the algebra of D × D complex
+matrices.
+System Hamiltonian with distinct eigenvalues E1 < · · · < EM and spectral
+projectors Πn .
+Thermal Gibbs state at inverse temperature β > 0; pn = e−βEn /Z,
+∆max = EM − E1 .
+Energy-block pinching channel; relative-entropy coherence
+C(ρ) = S(ρ∥∆[ρ]).
+Finite Bohr frequency set {En − Em }; IR-excluded subset
+{ω ∈ B : |ω| ≥ ω∗ }.
+Lattice {0, . . . , N − 1}, coupling support Ω0 ⊂ Λ, far region
+{j ∈ Λ : d(j, Ω0 ) ≥ ε}.
+Observables supported on Ωε (Aε ⊂ MD (C)) and their Hermitian subspace
+Asa
+ε .
+P
+Lowering Bohr operator En −Em =ω Πm Sα Πn ; symmetric weight
+p
+wα (ω) = γα (ω)e−βω/2 = γα (ω)γα (−ω).
+KMS inner product Tr(σ 1/2 A† σ 1/2 B), norm ∥A∥2,σ ; multiplication constant
+cσ = (λmax (σ)/λmin (σ))1/4 .
+KMS Dirichlet form − Re⟨O, L† (O)⟩σ ; separation envelope
+sup0̸=O∈Asa
+Eσ (O)/∥O∥22,σ .
+ε
+Bohr perturbation sector {X : Πm XΠn = 0 if |Em − En | =
+̸ ν} (ν > 0);
+x/2
+factor ϕ(x) = sinh(x/2) .
+
+HS =
+
+PM
+
+n=1 En Πn
+
+σ = e−βHS /Z
+∆[ρ] =
+
+P
+
+n Πn ρΠn
+
+B, B≥ω∗
+Λ, Ω0 , Ωε
+Aε , Asa
+ε
+Sα (ω), wα (ω)
+⟨A, B⟩σ , cσ
+Eσ (O), κ(ε)
+Xν , ϕ(x)
+
+Tr(e−βHS )) is strictly positive definite (σ ≻ 0) with eigenvalues pn = e−βEn /Z, λmax (σ) = p1 ,
+and λmin (σ) = pM .
+Definition 2.1 (Energy-block pinching and Umegaki coherence). The energy-block pinching
+channel ∆ : MD (C) → MD (C) is
+∆[ρ] :=
+
+M
+X
+
+Πn ρΠn .
+
+n=1
+
+For any full-rank density operator ρ ≻ 0 (ρ = ρ† , Tr ρ = 1), the relative-entropy coherence is
+C(ρ) := S ρ ∆[ρ] = Tr ρ(log ρ − log ∆[ρ]) ≥ 0,
+
+
+
+
+with equality if and only if ρ = ∆[ρ]. Under a trace-preserving, completely positive GKLS
+semigroup ρt = etL (ρ) with L(σ) = 0 and L ◦ ∆ = ∆ ◦ L (automatic for Davies generators), the
+instantaneous coherence loss rate is
+d
+Ċloss (ρ) := −
+C(etL (ρ)).
+dt t=0
+Following the operational framework of [1], let Ctrl(ρ) denote the class of admissible Markovian battery-assisted control strategies s that maintain ρ as a stationary state against the
+background thermal generator L while drawing steady power P (s) from a work reservoir, and let
+Ctrl(∆[ρ]) denote the corresponding paired strategies maintaining the pinched state ∆[ρ]. The
+excess coherence-maintenance power is defined over paired strategies against efficient/free diagonal baselines by Pextra (ρ) := inf (s,sdiag ) [P (s) − P (sdiag )]. We record the imported thermodynamic
+lower bound solely as an external input:
+Theorem 2.2 (Imported maintenance inequality [1, Theorem 1, v2]). If Ctrl(ρ) ̸= ∅ and
+Ctrl(∆[ρ]) ̸= ∅, then in the paired-strategy operational sense of [1],
+Pextra (ρ) ≥ kB T Ċloss (ρ).
+3
+
+In Section 5 (Corollary 5.6), we bridge this external operational inequality to our operator-side
+KMS Dirichlet bounds via the exact KMS–BKM rate identity on Bohr perturbation sectors.
+
+3
+
+Consistent Davies Generators and the Exact Weighted Commutator Identity
+
+Let {Sα }α∈A be a finite family of Hermitian system–bath coupling operators (Sα = Sα† ∈ MD (C)).
+Let B := {En − Em : 1 ≤ m, n ≤ M } ⊂ R be the finite set of Bohr frequencies (symmetric under
+ω 7→ −ω).
+Definition 3.1 (Lowering Bohr operators and finite-dimensional Davies generator). For each
+α ∈ A and ω ∈ B, define the lowering Bohr operator
+Sα (ω) :=
+
+Πm S α Πn .
+
+X
+
+(1)
+
+1≤m,n≤M
+En −Em =ω
+†
+Let HLS = HLS
+be a Lamb-shift Hamiltonian commuting with HS ([HLS , HS ] = 0), and let
+{γα (ω)}α∈A, ω∈B be nonnegative bath rates (γα (ω) ≥ 0) satisfying the KMS detailed-balance
+condition
+γα (−ω) = e−βω γα (ω)
+(∀α ∈ A, ω ∈ B).
+(2)
+
+Define the symmetric Bohr weights
+wα (ω) := γα (ω) e−βω/2 =
+
+q
+
+γα (ω) γα (−ω) = wα (−ω) ≥ 0.
+
+(3)
+
+The Schrödinger-picture Davies generator L and its Heisenberg-picture dual L† (with respect to
+the Hilbert–Schmidt inner product Tr(A† B)) are given by
+1
+L(ρ) = −i[HLS , ρ] +
+γα (ω) Sα (ω)ρSα (ω) − Sα (ω)† Sα (ω), ρ
+2
+α∈A ω∈B
+X X
+
+
+
+†
+
+
+
+1
+L (O) = +i[HLS , O] +
+γα (ω) Sα (ω) OSα (ω) − Sα (ω)† Sα (ω), O
+2
+α∈A ω∈B
+†
+
+X X
+
+
+
+†
+
+(4)
+
+,
+
+
+.
+
+(5)
+
+For any A, B ∈ MD (C), define the KMS inner product, KMS norm, and KMS Dirichlet
+form by
+⟨A, B⟩σ := Tr σ
+
+1/2
+
+† 1/2
+
+Aσ
+
+
+
+B ,
+
+∥A∥2,σ :=
+
+q
+
+⟨A, A⟩σ ,
+
+Eσ (O) := − Re⟨O, L† (O)⟩σ .
+
+(6)
+
+Note that ⟨A, B⟩σ = m,n (pm pn )1/2 Tr(Πm A† Πn B) is a genuine positive-definite inner product
+on MD (C), and satisfies adjoint invariance ∥A† ∥2,σ = ∥A∥2,σ .
+P
+
+Lemma 3.2 (Modular relations and exact Gibbs stationarity). For every α ∈ A, ω ∈ B, and
+s ∈ R:
+(i)
+
+ω∈B Sα (ω) = Sα , Sα (ω)
+
+P
+
+† =S
+
+α (−ω), and [HS , Sα (ω)] = −ωSα (ω).
+
+(ii) σ s Sα (ω)σ −s = e+sβω Sα (ω) and σ s Sα (ω)† σ −s
+e−sβω σ s Sα (ω).
+
+= e−sβω Sα (ω)† ; equivalently, Sα (ω)σ s =
+
+(iii) [Sα (ω)† Sα (ω), HS ] = 0 and [Sα (ω)† Sα (ω), σ s ] = 0.
+(iv) Exact Gibbs stationarity holds: L(σ) = 0 (and in fact each {±ω} pair annihilates σ
+individually).
+
+4
+
+Proof. (i) Completeness n Πn = I gives ω Sα (ω) = Sα ; taking adjoints swaps (m, n) and
+negates En − Em ; and HS Πm Sα Πn − Πm Sα Πn HS = (Em − En )Πm Sα Πn = −ωΠm Sα Πn .
+s =
+(ii) Since σ s Πm = psm Πm and Πn σ −s = p−s
+n Πn , each summand picks up (pm /pn )
+esβ(En −Em ) = esβω . Taking adjoints gives the second relation. (iii) Every term in
+P
+Sα (ω)† Sα (ω) = En −Em =ω Πn Sα Πm Sα Πn is block-diagonal in the eigenbasis of HS , hence
+commutes with HS and σ s . (iv) Since [HLS , σ] = 0, the Lamb-shift commutator vanishes on σ.
+For any pair {ω, −ω}, using (ii) at s = 1 and (iii), the ω and −ω Schrödinger terms sum to
+P
+
+P
+
+γα (ω)e−βω − γα (−ω) σSα (ω)Sα (ω)† + γα (−ω)e+βω − γα (ω) σSα (ω)† Sα (ω) = 0
+
+
+
+
+by (2). At ω = 0, Sα (0)σ = σSα (0) makes the ω = 0 term vanish identically.
+Lemma 3.3 (Exact Lamb-shift vanishing). For any Hermitian HLS commuting with HS and
+any O ∈ MD (C),
+Re O, i[HLS , O] σ = 0.
+Moreover, if O = O† , then ⟨O, i[HLS , O]⟩σ = 0 identically.
+Proof. Set A := σ 1/4 Oσ 1/4 . Because [HLS , σ 1/4 ] = 0, cyclicity of trace yields
+
+
+O, i[HLS , O] σ = i Tr A† HLS A − A† AHLS = i Tr AA† HLS − Tr A† AHLS
+
+
+
+
+
+
+.
+
+Because AA† , A† A, and HLS are Hermitian, both traces are real, so the expression is purely
+imaginary and its real part vanishes identically. When O = O† , A = A† so AA† = A† A and the
+entire inner product is zero.
+Lemma 3.4 (Exact ω = 0 Dirichlet identity). For the ω = 0 channel L†α,0 (O) :=
+
+γα (0) Sα (0)OSα (0) − 21 {Sα (0)2 , O} with [Sα (0), HS ] = 0 and Sα (0) = Sα (0)† , one has
+for every O ∈ MD (C):
+Eσ(α,0) (O) := − Re O, L†α,0 (O) σ =
+
+γα (0)
+2
+[Sα (0), O] 2,σ .
+2
+
+Proof. This is the ω = 0 special case of Theorem 3.5 below, and also follows directly from
+[Sα (0), σ 1/2 ] = 0 and trace cyclicity: ⟨O, Sα (0)OSα (0)⟩σ = ⟨Sα (0)O, OSα (0)⟩σ , ⟨O, Sα (0)2 O⟩σ =
+∥Sα (0)O∥22,σ , and ⟨O, OSα (0)2 ⟩σ = ∥OSα (0)∥22,σ .
+Theorem 3.5 (Exact weighted commutator Dirichlet identity). Under Definition 3.1, for every
+finite-dimensional operator O ∈ MD (C) (Hermitian or non-Hermitian), the KMS Dirichlet
+form admits the exact, termwise-nonnegative commutator representation
+Eσ (O) =
+
+1 X X
+2
+wα (ω) [Sα (ω), O] 2,σ ,
+2 α∈A ω∈B
+
+(7)
+
+where wα (ω) = γα (ω)e−βω/2 = γα (ω)γα (−ω) = wα (−ω) ≥ 0. In particular, every Bohr pair
+{±ω} contributes 12 wα (ω) ∥[Sα (ω), O]∥22,σ + ∥[Sα (−ω), O]∥22,σ ≥ 0, and the ω = 0 summand
+equals 12 γα (0)∥[Sα (0), O]∥22,σ .
+p
+
+Proof. By Lemma 3.3, the Lamb-shift commutator drops out of Eσ (O). Fix α ∈ A and ω ∈ B,
+and abbreviate Sω := Sα (ω). By Lemma 3.2(ii) at s = 1/2, σ 1/2 Sω† = e−βω/2 Sω† σ 1/2 and
+Sω σ 1/2 = e−βω/2 σ 1/2 Sω . We evaluate the three inner products in − Re⟨O, L†α,ω (O)⟩σ :
+O, Sω† OSω σ = Tr σ 1/2 O† σ 1/2 Sω† OSω = e−βω/2 Sω O, OSω σ ,
+
+
+O, Sω† Sω O σ = Tr σ 1/2 O† σ 1/2 Sω† Sω O = e−βω/2 ∥Sω O∥22,σ ,
+
+
+O, OSω† Sω σ = Tr Sω σ 1/2 O† σ 1/2 OSω† = e−βω/2 ∥OS−ω ∥22,σ ,
+
+
+5
+
+where the last line uses trace cyclicity and Sω† = S−ω . Multiplying by γα (ω) and substituting
+wα (ω) = γα (ω)e−βω/2 , we obtain for each channel:
+− Re O, L†α,ω (O) σ = wα (ω)
+
+
+
+1
+1
+∥Sω O∥22,σ + ∥OS−ω ∥22,σ − Re⟨Sω O, OSω ⟩σ .
+2
+2
+
+
+(8)
+
+Summing (8) over all ω ∈ B and reindexing ω 7→ −ω in the middle term—using the evenness
+wα (−ω) = wα (ω) from (3)—gives
+X 1
+
+2
+ω∈B
+
+wα (ω)∥OS−ω ∥22,σ =
+
+X 1
+
+2
+ω∈B
+
+wα (ω)∥OSω ∥22,σ .
+
+Recombining all three terms under a single sum over ω ∈ B yields
+1
+1
+wα (ω) ∥Sω O∥22,σ + ∥OSω ∥22,σ − Re⟨Sω O, OSω ⟩σ
+2
+2
+ω∈B
+X
+
+
+
+
+
+=
+
+1X
+2
+wα (ω) [Sω , O] 2,σ .
+2 ω∈B
+
+Remark 3.6 (Resolution of Version 1’s three Dirichlet-form discrepancies). Theorem 3.5
+simultaneously resolves the two historical errors from the initial draft and Version 1: (a) the initial
+P
+unweighted commutator sum 12 ω γ(ω)∥[S(ω), O]∥22,σ omitted the Boltzmann factor e−βω/2 ; (b)
+P
+Version 1’s corrected formula ω γ(ω)e+βω/2 Re⟨S(ω)O, [S(ω), O]⟩σ had the wrong sign in the
+exponent (inherited from mixing raising operators Em − En = ω with γ(−ω) = e−βω γ(ω)) and
+missed the ω 7→ −ω symmetrization that restores the plain weighted commutator form (7) for
+arbitrary (even non-Hermitian) O.
+Proposition 3.7 (Explicit one-qubit counterexamples to Version 1). Consider a single qubit
+HS = diag(0, ∆) (∆ > 0) with q := e−β∆ ∈ (0, 1), Gibbs state σ = diag(1, q)/(1 + q), and
+coupling S = σ x = |0⟩⟨1| + |1⟩⟨0|, so S(+∆) = |0⟩⟨1| and S(−∆) = |1⟩⟨0| with γ(+∆) = 1,
+γ(−∆) = q, and w(±∆) = q 1/2 .
+(a) Unweighted commutator error: For O0 = |0⟩⟨0| at q = 1/16, the exact Dirichlet form
+P
+is Eσ (O0 ) = q/(1 + q) = 1/17, whereas the unweighted sum 12 ω γ(ω)∥[S(ω), O0 ]∥22,σ =
+q 1/2 /2 = 1/8 ̸= 1/17 (relative error 9/8 = 112.5%; at q = 1/4 it gives 1/4 vs. 1/5, a 25%
+error).
+(b) Raising-convention KMS sign contradiction (negative Dirichlet form): Under Version 1’s
+literal raising convention Sv1 (+∆) = |1⟩⟨0|, γ(+∆) = 1, γ(−∆) = q with q = 1/4, one
+has Lv1 (σ) ̸= 0, and for the Hermitian observable Oneg = |0⟩⟨0| − 2I, the Dirichlet form
+evaluates to Ev1 (Oneg ) = −7/10 < 0, refuting pairwise nonnegativity.
+(c) Wrong Boltzmann sign e+βω/2 : On the true stationary generator at q = 1/16, replacing
+e−βω/2 by e+βω/2 in Version 1’s Lemma 4.3 gives 16/17 instead of 1/17 on O1 = |1⟩⟨1| (off
+by q −1 = 16) and 1/272 instead of 1/17 on O0 = |0⟩⟨0| (off by q = 1/16).
+Proof. Direct 2 × 2 arithmetic; all three identities are machine-checked over Q in Lean 4
+(counterexample_v1_unweighted_qubit, counterexample_v1_wrong_sign_neg_dirichlet, and counterexample_v1_
+wrong_boltzmann_factor), cross-checked in src/exact_verify.py (Suite 1), and illustrated in
+Figure 2(a).
+We now define the spatial lattice and separation-dependent decoherence envelope cleanly.
+Definition 3.8 (Finite lattice, far observables, and separation envelope). Let Λ = {0, 1, . . . , N −
+∼ Cdj , and H = N
+1} be a finite metric graph with distance d(·, ·), local Hilbert spaces Hj =
+j∈Λ Hj
+Q
+(D = j∈Λ dj ). Fix a coupling region Ω0 ⊂ Λ. For ε ≥ 0, define the far region Ωε := {j ∈ Λ :
+d(j, Ω0 ) ≥ ε} and its complement Ωcε := Λ \ Ωε . The algebra of far-supported observables is
+Aε := IΩcε ⊗ OΩε : OΩε ∈ Mdim HΩε (C) ⊂ MD (C),
+
+
+6
+
+†
+with Hermitian subspace Asa
+ε := {O ∈ Aε : O = O }. The separation-dependent decoherence rate
+envelope is
+Eσ (O)
+Eσ (O)
+κ(ε) := sup
+≤ κC (ε) := sup
+2
+2 .
+sa
+0̸=O∈Aε ∥O∥2,σ
+0̸=O∈Aε ∥O∥2,σ
+
+Because Theorem 3.5 is termwise nonnegative for all O ∈ MD (C), dropping all ω ̸= 0
+channels immediately yields the ω = 0 witness floor (for both κ and κC ):
+Proposition 3.9 (Witness lower bound at fixed separation). In the setting of Definition 3.1 and
+Definition 3.8 (single channel S, or sum over α ∈ A), fix ε0 ≥ 1. If there exists 0 ̸= Oε0 ∈ Asa
+ε0
+such that
+∥[S(0), Oε0 ]∥22,σ
+≥ cε0 > 0,
+R(ε0 ; Oε0 ) :=
+∥Oε0 ∥22,σ
+then
+
+γ(0)
+cε0 .
+2
+
+κ(ε0 ) ≥
+
+2
+Proof. By Theorem 3.5, every ω ̸= 0 term is nonnegative, so Eσ (Oε0 ) ≥ γ(0)
+2 ∥[S(0), Oε0 ]∥2,σ ≥
+γ(0)
+2
+2 cε0 ∥Oε0 ∥2,σ .
+
+proof.
+
+4
+
+Dividing by ∥Oε0 ∥22,σ > 0 and taking the supremum over Asa
+ε0 completes the
+
+Sharp KMS Multiplication, Global Bohr Bounds, and Repaired Spatial Tail Suppression
+
+Lemma 4.1 (Sharp KMS multiplication bound and one-qubit saturation). Let cσ :=
+(λmax (σ)/λmin (σ))1/4 . For all X, O ∈ MD (C),
+∥XO∥2,σ ≤
+
+σ 1/4 Xσ −1/4 ∞ ∥O∥2,σ ≤ cσ ∥X∥∞ ∥O∥2,σ ,
+
+(9)
+
+and symmetrically ∥OX∥2,σ ≤ ∥σ −1/4 Xσ 1/4 ∥∞ ∥O∥2,σ ≤ cσ ∥X∥∞ ∥O∥2,σ . Consequently,
+2
+
+[X, O] 2,σ ≤ 4c2σ ∥X∥2∞ ∥O∥22,σ .
+
+(10)
+
+The constant cσ is sharp: on the one-qubit system of Proposition 3.7 (q = e−β∆ ), taking
+X = σ x (∥X∥∞ = 1) and O = |1⟩⟨0| yields ∥XO∥2,σ /∥O∥2,σ = q −1/4 = cσ (at q = 1/16,
+∥XO∥22,σ /∥O∥22,σ = 4 = c2σ > 1, refuting the naive bound ∥XO∥2,σ ≤ ∥X∥∞ ∥O∥2,σ ).
+Proof. Using ∥A∥2,σ = ∥σ 1/4 Aσ 1/4 ∥2 (Hilbert–Schmidt norm) and the ideal property ∥AB∥2 ≤
+∥A∥∞ ∥B∥2 , we write
+∥XO∥2,σ = (σ 1/4 Xσ −1/4 )(σ 1/4 Oσ 1/4 ) 2 ≤ ∥σ 1/4 Xσ −1/4 ∥∞ ∥O∥2,σ .
+Submultiplicativity of ∥ · ∥∞ gives ∥σ 1/4 Xσ −1/4 ∥∞ ≤ ∥σ 1/4 ∥∞ ∥σ −1/4 ∥∞ ∥X∥∞ = cσ ∥X∥∞ .
+Taking adjoints gives the bound for OX since ∥OX∥2,σ = ∥X † O† ∥2,σ and ∥X † ∥∞ = ∥X∥∞ . The
+triangle inequality and (a + b)2 ≤ 2a2 + 2b2 give (10). On one qubit with X = σ x and O = |1⟩⟨0|,
+XO = |0⟩⟨0|, ∥O∥22,σ = q 1/2 /(1 + q), and ∥XO∥22,σ = 1/(1 + q), so the ratio is q −1/4 = cσ .
+Before applying spatial truncation, it is instructive to observe that untruncated Bohr operators
+obey a completely λmin (σ)-free commutator bound:
+Proposition 4.2 (λmin (σ)-free global Bohr commutator bound). For every Bohr lowering
+operator Sα (ω) and every O ∈ MD (C),
+2
+[Sα (ω), O] 2,σ
+
+≤ 4 cosh
+
+2
+
+
+
+with no dependence on λmin (σ).
+7
+
+βω
+4
+
+
+
+∥Sα (ω)∥2∞ ∥O∥22,σ ,
+
+Proof. By Lemma 3.2(ii) at s = ±1/4, σ 1/4 Sα (ω)σ −1/4 = e+βω/4 Sα (ω) and σ −1/4 Sα (ω)σ 1/4 =
+e−βω/4 Sα (ω). Inserting these exact identities into the first inequality of (9) gives ∥Sα (ω)O∥2,σ ≤
+e+βω/4 ∥Sα (ω)∥∞ ∥O∥2,σ and ∥OSα (ω)∥2,σ ≤ e−βω/4 ∥Sα (ω)∥∞ ∥O∥2,σ . Applying the triangle
+inequality (or equivalently the root-free rational Young inequality (a+b)2 ≤ (1+ρ2 )a2 +(1+ρ−2 )b2
+with ρ = e−βω/4 , formalized in Lean 4 as bohr_global_comm_bound_lambda_min_free) yields
+(eβω/4 + e−βω/4 )2 = 4 cosh2 (βω/4).
+Definition 4.3 (Spatial conditional expectation, tail map, and IR exclusion). In the tensor-lattice
+setting of Definition 3.8, for ε ≥ 1 define the normalized partial trace conditional expectation
+onto Ωcε = Λ \ Ωε :
+E<ε (X) :=
+
+1
+TrΩε (X) ⊗ IΩε ,
+dim HΩε
+
+tailε (X) := X − E<ε (X).
+
+By construction, E<ε (X) is supported on Ωcε , so [E<ε (X), O] = 0 identically for every O ∈ Aε .
+We say the Davies generator satisfies infrared (IR) exclusion at ω∗ > 0 if γα (ω) = 0 for all α ∈ A
+and all ω ∈ B with |ω| < ω∗ (in particular, γα (0) = 0). Let B≥ω∗ := {ω ∈ B : |ω| ≥ ω∗ }.
+Lemma 4.4 (Norm comparison). For every T ∈ MD (C), ∥T ∥2∞ ≤ ∥T ∥22 ≤ λmin (σ)−1 ∥T ∥22,σ .
+Proof. In the eigenbasis of σ, ∥T ∥22,σ =
+λmin (σ)∥T ∥22 ≥ λmin (σ)∥T ∥2∞ .
+
+P
+2
+1/2 ∥Π T Π ∥2 ≥ λ
+m
+n 2
+min (σ)
+m,n (pm pn )
+m,n ∥Πm T Πn ∥2 =
+
+P
+
+Proposition 4.5 (Retirement and exact refutation of Version 1’s positivity-pinning Lemma 4.6).
+Version 1’s Lemma 4.6 decomposed the bare coupling S = Snear + δStail (Snear = E<ε (S)) and
+asserted Eδ (O) = δ 2 Etail (O) for O ∈ Aε . Both possible readings of that lemma fail on interacting
+two-site TFIM chains HS = −Jσ0x σ1x − h(σ0z + σ1z ) with Ω0 = {0}, ε = 1, S = σ0z , and O ∈ A1 :
+(a) Bare-S truncation fails: Because S = σ0z is strictly local on site 0, E<1 (S) = S and
+Stail = √
+0, so Version
+√ 1 predicts Eσ (O) = 0. Yet for both (J, h) = (1, 3/2) (spectrum {− 10, −1, 1, 10}) and the Pythagorean chain (J, h) = (3, 2) (integer spectrum
+{−5, −3, 3, 5}), [S(0), σ1z ] ̸= 0 and [S(ω), σ1z ] ̸= 0 for the active high-frequency modes, giving
+strictly positive Eσ (σ1z ) > 0 even under IR exclusion (γ(0) = 0).
+(b) Bohr-component truncation destroys modular relations and detailed balance: Decomposing
+each S(ω) = E<1 (S(ω)) + δ tail1 (S(ω)) breaks [HS , E<1 (S(0))] = 0: at (J, h) = (1, 3/2)
+9i y
+one obtains the exact nonzero commutator [E<1 (S(0)), HS ] = − 10
+σ0 ⊗ σ1x , and at (J, h) =
+(3, 2) one obtains [E<1 (S(0)), HS ]0,3 = − 48
+25 ̸= 0. Hence the deformed generator violates
+Lemma 3.2, Lδ (σ) ̸= 0, and Theorem 3.5 cannot be applied to the truncated generator.
+√
+Proof. Verified identically over Q( 10) and Q in src/exact_verify.py (Suites 2 and 3) and
+machine-checked in Lean 4 (counterexample_v1_lemma46_2site_pythagorean_tfim).
+Crucially, Theorem 3.5 makes positivity pinning completely unnecessary: the exact spatial-tail
+reduction occurs inside the commutator of the original detailed-balanced generator!
+Theorem 4.6 (Exact spatial-tail reduction and repaired envelope suppression). Assume Definition 3.1 (single coupling S for notational simplicity; for |A| couplings sum
+pover α), Definition 4.3,
+and IR exclusion at ω∗ > 0. Let wsup := supω∈B≥ω∗ w(ω) = supω∈B≥ω∗ γ(ω)γ(−ω) < ∞.
+(i) Exact tail identity: For every O ∈ Aε (Hermitian or non-Hermitian),
+Eσ (O) =
+
+1 X
+2
+w(ω) [tailε (S(ω)), O] 2,σ .
+2 ω∈B
+≥ω∗
+
+8
+
+(11)
+
+(ii) Operator-norm tail bound: If ∥ tailε (S(ω))∥∞ ≤ A(1 + ε)p e−ε/ξ for all ω ∈ B≥ω∗ (with
+A, ξ > 0, p ≥ 0), then
+κ(ε) ≤ κC (ε) ≤ C∞ (1 + ε)2p e−2ε/ξ ,
+
+C∞ := 2 |B≥ω∗ | wsup c2σ A2 .
+
+(12)
+
+(iii) KMS-norm tail bound: If instead ∥ tailε (S(ω))∥2,σ ≤ A(1 + ε)p e−ε/ξ for all ω ∈ B≥ω∗ , then
+κ(ε) ≤ κC (ε) ≤ CKMS (1 + ε)2p e−2ε/ξ ,
+
+CKMS := 2 |B≥ω∗ | wsup c2σ λmin (σ)−1 A2 . (13)
+
+Proof. (i) For each ω ∈ B≥ω∗ , write S(ω) = E<ε (S(ω)) + tailε (S(ω)). Because E<ε (S(ω))
+is supported on Ωcε and O ∈ Aε is supported on Ωε , we have [E<ε (S(ω)), O] = 0, hence
+[S(ω), O] = [tailε (S(ω)), O] identically. Substituting into Theorem 3.5 (with γ(ω) = 0 for
+|ω| < ω∗ ) immediately yields (11). (ii) Applying (10) of Lemma 4.1 to X = tailε (S(ω))
+gives 12 ∥[tailε (S(ω)), O]∥22,σ ≤ 2c2σ ∥ tailε (S(ω))∥2∞ ∥O∥22,σ . Summing over ω ∈ B≥ω∗ , bounding
+w(ω) ≤ wsup , inserting the operator-norm tail hypothesis, and dividing by ∥O∥22,σ yields (12). (iii)
+Applying Lemma 4.4, ∥ tailε (S(ω))∥2∞ ≤ λmin (σ)−1 ∥ tailε (S(ω))∥22,σ , inside (ii) gives (13).
+Remark 4.7 (Honest prefactor scaling and comparison with Proposition 4.2). Why does
+c2σ = (λmax (σ)/λmin (σ))1/2 ≤ λmin (σ)−1/2 appear in Theorem 4.6 even though Proposition 4.2
+is λmin (σ)-free? Because spatial truncation tailε (S(ω)) breaks the Bohr eigenrelation (Proposition 4.5(b)), forcing the use of the general KMS multiplication constant cσ from Lemma 4.1.
+Comparing (12) and (13), the operator-norm tail hypothesis saves one exact factor of λmin (σ)−1
+(reducing the worst-case scaling from λmin (σ)−3/2 to λmin (σ)−1/2 —correcting
+Version 1’s loose
+p
+phrase “quadratic improvement”). Note also that wsup = supω∈B≥ω∗ γ(ω)γ(−ω) replaces
+Version 1’s exponentially growing supω γ(ω)e+βω/2 . Still, both C∞ and CKMS grow exponentially
+with N β, restricting Theorem 4.6 strictly to fixed finite (N, β).
+
+5
+
+BKM Linearization and the KMS–BKM Coherence-Rate
+Bridge
+
+We now supply the complete definitions, hypotheses, and proofs omitted in Version 1’s Section 6,
+and prove the exact structural bridge linking Sections 2–4 to state-side coherence decay.
+Definition 5.1 (BKM inner product and Bohr perturbation sectors). For any full-rank energyP
+P
+diagonal state τ = M
+n=1 qn Πn ≻ 0 (qn > 0,
+n qn Tr Πn = 1), the Bogoliubov–Kubo–Mori
+(BKM) inner product on MD (C) is
+⟨X, Y ⟩BKM,τ :=
+
+Z ∞
+0
+
+Tr X † (τ + tI)−1 Y (τ + tI)−1 dt =
+
+
+M
+X
+
+cBKM (qm , qn ) Tr(Πm X † Πn Y ),
+
+m,n=1
+
+(14)
+b
+where the inverse logarithmic mean is cBKM (a, b) := log a−log
+for
+a
+=
+̸
+b
+and
+c
+(a,
+a)
+:=
+1/a.
+BKM
+a−b
+Clearly ⟨·, ·⟩BKM,τ is a strictly positive-definite inner product on MD (C). For each positive Bohr
+gap ν ∈ B+ := {ν ∈ B : ν > 0}, define the Bohr perturbation sector
+Xν := X ∈ MD (C) : Πm XΠn = 0 whenever |Em − En | =
+̸ ν ,
+
+
+and the full off-diagonal subspace Xoff := ker ∆ =
+cally satisfies ∆[X] = 0 and Tr(X) = 0.
+
+ν∈B+ Xν . Every X ∈ Xν (ν > 0) automati-
+
+L
+
+Proposition 5.2 (Second-order BKM linearization of coherence decay). Let τ ≻ 0 be energydiagonal (∆[τ ] = τ ), let L be a GKLS generator with L(τ ) = 0 and L ◦ ∆ = ∆ ◦ L, and let
+
+9
+
+X ∈ Xoff be a nonzero Hermitian perturbation (X = X † ̸= 0, ∆[X] = 0). Set ρ(η) := τ + ηX
+for real |η| < λmin (τ )/∥X∥∞ (so ρ(η) ≻ 0, Tr ρ(η) = 1, and ∆[ρ(η)] = τ ). Then as η → 0:
+η2
+⟨X, X⟩BKM,τ + O(η 3 ),
+2
+Ċloss (ρ(η)) = −η 2 Re⟨X, L(X)⟩BKM,τ + O(η 3 ),
+C(ρ(η)) =
+
+Ċloss (ρ(η))
+= Γeff (X) + O(η),
+C(ρ(η))
+
+Γeff (X) :=
+
+(15)
+(16)
+
+−2 Re⟨X, L(X)⟩BKM,τ
+.
+⟨X, X⟩BKM,τ
+
+(17)
+
+Proof. Because ∆[ρ(η)] = τ and ρ(η) ≻ 0, C(ρ(η)) = S(τ + ηX∥τ ) = Tr((τ + ηX)(log(τ +
+ηX)
+− log τ )). The Fréchet derivative of the matrix logarithm on M++
+D (C) at τ is D log(τ )[H] =
+R∞
+−1
+−1
+dt, and its Taylor expansion is
+0 (τ + tI) H(τ + tI)
+log(τ + ηX) − log τ = η D log(τ )[X] +
+
+η2 2
+D log(τ )[X, X] + O(η 3 ).
+2
+
+Using Tr(τ D log(τ )[X]) = Tr(X) = 0 and differentiating Tr(ρ(η)(log ρ(η) − log τ )) twice
+at η = 0 (noting Tr(τ D2 log(τ )[X, X]) = − Tr(X D log(τ )[X]) = −⟨X, X⟩BKM,τ by differentiating the identity Tr((τ + sX)D log(τ + sX)[X]) = Tr(X) = 0 at s = 0), we obtain
+(15). For Ċloss , let ρt (η) = etL (ρ(η)). Because L(τ ) = 0 and L ◦ ∆ = ∆ ◦ L, we have
+d
+∆[L(ρ(η))] = L(∆[ρ(η)]) = L(τ ) = 0 and dt
+ρt (η) = η L(X). Differentiating C(ρt (η)) =
+t=0
+
+d
+Tr(ρt (η) log ρt (η)) − Tr(∆[ρt (η)] log ∆[ρt (η)]) at t = 0 (using Tr(L(X)) = 0 and dt
+∆[ρt (η)] =
+t=0
+0) gives
+
+Ċloss (ρ(η)) = − Tr η L(X) log(τ + ηX) = −η Tr L(X)(log(τ + ηX) − log τ ) ,
+
+
+
+
+where Tr(L(X) log τ ) = Tr(∆[L(X)] log τ ) = 0 because log τ is energy-diagonal. Inserting
+log(τ + ηX) − log τ = η D log(τ )[X] + O(η 2 ) yields
+Ċloss (ρ(η)) = −η 2 Tr L(X) D log(τ )[X] + O(η 3 ) = −η 2 Re⟨X, L(X)⟩BKM,τ + O(η 3 ),
+
+
+since X = X † and L(X) = L(X)† make the trace real. Finally, X ̸= 0 implies ⟨X, X⟩BKM,τ > 0,
+so dividing (16) by (15) yields (17).
+Corollary 5.3 (Eigenmode case). If in addition to Proposition 5.2 one has L(X) = − Γ2 X for
+some Γ ∈ R, then Γeff (X) = Γ and Ċloss (ρ(η)) = Γ C(ρ(η)) + O(η 3 ).
+Remark 5.4 (Necessity of ∆[X] = 0 (ν > 0)). Version 1 omitted the hypotheses X = X † ̸= 0 and
+∆[X] = 0 (i.e., ν > 0). If X ∈ X0 is energy-diagonal, then ∆[X] = X and ∆[τ + ηX] = τ + ηX,
+so C(τ + ηX) ≡ 0 identically and the ratio Ċloss /C is 0/0 undefined (formalized in Lean 4 as
+counterexample_prop61_omega0_vanishing).
+We now prove the central structural bridge uniting the operator-side KMS Dirichlet form
+Eσ (O) with the state-side BKM coherence decay rate Γeff (X).
+Theorem 5.5 (Exact KMS–BKM Coherence-Rate Bridge). Let L be a finite-dimensional Davies
+generator (Definition 3.1) with Gibbs state σ = e−βHS /Z, and define the KMS density-toobservable isomorphism Jσ (O) := σ 1/2 Oσ 1/2 and the dimensionless Bohr factor
+ϕ(x) :=
+
+x/2
+∈ (0, 1]
+sinh(x/2)
+
+(x > 0,
+
+ϕ(0) := 1).
+
+(18)
+
+(a) Bohr-sector invariance: L(Xν ) ⊆ Xν and L† (Xν ) ⊆ Xν for every ν ∈ B+ . Moreover, the
+dissipator satisfies Ldiss (Jσ (O)) = Jσ (L†diss (O)) for all O ∈ MD (C).
+10
+
+(b) Exact sector inner-product scaling: For any fixed ν ∈ B+ and any O, Q ∈ Xν with X =
+Jσ (O) and Y = Jσ (Q),
+⟨X, Y ⟩BKM,σ = ϕ(βν) ⟨O, Q⟩σ .
+(19)
+(c) Exact single-sector rate identity: For any nonzero Hermitian O ∈ Xν (ν ∈ B+ ) and
+X = Jσ (O) ∈ Xν , the factor ϕ(βν) > 0 cancels identically, yielding
+Eσ (O)
+Γeff (X) = 2
+=
+∥O∥22,σ
+
+P
+
+α∈A
+
+2
+ω∈B wα (ω) ∥[Sα (ω), O]∥2,σ
+.
+∥O∥22,σ
+
+P
+
+(20)
+
+(d) Two-sided multi-sector comparison: For an arbitrary nonzero Hermitian off-diagonal perP
+P
+turbation X = ν∈B+ Xν ∈ Xoff with O = Jσ−1 (X) = ν∈B+ Oν ,
+2 ϕ(β∆max )
+
+Eσ (O)
+Eσ (O)
+2
+≤ Γeff (X) ≤
+.
+ϕ(β∆max ) ∥O∥22,σ
+∥O∥22,σ
+
+(21)
+
+Proof. (a) If X = Πm XΠn has Em − En = ±ν, then Sα (ω)XSα (ω)† maps Em 7→ Em − ω
+and En 7→ En − ω, leaving the difference (Em − ω) − (En − ω) = Em − En = ±ν invariant;
+the same holds for {Sα (ω)† Sα (ω), X} and −i[HLS , X] because both operators commute with
+HS . By KMS symmetry of Ldiss (⟨A, L†diss (B)⟩σ = ⟨L†diss (A), B⟩σ , direct from Lemma 3.2(ii)
+and (2)), Tr(A† Ldiss (Jσ (O))) = Tr(L†diss (A)† Jσ (O)) = ⟨L†diss (A), O⟩σ = ⟨A, L†diss (O)⟩σ =
+Tr(A† Jσ (L†diss (O))) for all A, hence Ldiss (Jσ (O)) = Jσ (L†diss (O)). (b) For any (m, n) with
+|Em − En | = ν > 0, we have pm /pn = e−β(Em −En ) = e∓βν , so
+cBKM (pm , pn ) (pm pn )1/2 = p
+
+log(pm /pn )
+βν/2
+p
+= ϕ(βν),
+=
+sinh(βν/2)
+pm /pn − pn /pm
+
+independent of (m, n)! Substituting X = σ 1/2 Oσ 1/2 and Y = σ 1/2 Qσ 1/2 into (14) gives
+⟨X, Y ⟩BKM,σ =
+
+cBKM (pm , pn ) (pm pn ) Tr(Πm O† Πn Q)
+
+X
+|Em −En |=ν
+
+= ϕ(βν)
+
+X
+
+(pm pn )1/2 Tr(Πm O† Πn Q) = ϕ(βν)⟨O, Q⟩σ .
+
+|Em −En |=ν
+
+(c) The Lamb shift satisfies Re⟨X, −i[HLS , X]⟩BKM,σ = ϕ(βν) Re⟨O, −i[HLS , O]⟩σ = 0 by
+Lemma 3.3. Using (a) and (b) with Q = L†diss (O) ∈ Xν , we have − Re⟨X, L(X)⟩BKM,σ =
+ϕ(βν)Eσ (O) and ⟨X, X⟩BKM,σ = ϕ(βν)∥O∥22,σ . Dividing cancels ϕ(βν) > 0 identically and yields
+(20). (d) Distinct sectors Xν are orthogonal under both ⟨·, ·⟩BKM,σ and ⟨·, ·⟩σ and are invariant unP
+P
+der L, so ⟨X, X⟩BKM,σ = ν∈B+ ϕ(βν)∥Oν ∥22,σ and − Re⟨X, L(X)⟩BKM,σ = ν∈B+ ϕ(βν)Eσ (Oν )
+with Eσ (Oν ) ≥ 0. Since x 7→ ϕ(x) is strictly decreasing on (0, ∞) with ϕ(β∆max ) ≤ ϕ(βν) ≤ 1,
+bounding numerator and denominator termwise yields (21).
+Corollary 5.6 (End-to-end operational witness and envelope bridge). Let 0 ̸= O ∈ Asa
+ε ∩ Xν
+(ν ∈ B+ ) and X := Jσ (O), ρ(η) := σ + ηX.
+(i) Upper rate envelope: Under the hypotheses of Theorem 4.6(ii), Γeff (X) ≤ 2κ(ε) ≤ 2C∞ (1 +
+ε)2p e−2ε/ξ .
+(ii) Lower witness floor: If ∥[S(0), O]∥22,σ /∥O∥22,σ ≥ cε > 0, then Γeff (X) ≥ γ(0) cε . Conditionally on Theorem 2.2 (with Ctrl(ρ(η)) ̸= ∅ and Ctrl(σ) ̸= ∅), for sufficiently small
+|η| > 0,
+
+Pextra (σ + ηX) ≥ kB T γ(0) cε + O(η) C(σ + ηX).
+
+11
+
+Table 2:
+Exact zero-float
+(data/exact_tables.json).
+
+rational
+
+benchmarks
+
+from
+
+src/exact_verify.py
+
+Benchmark / Quantity
+
+Exact rational value
+
+Verified theorem /
+refutation
+
+1-qubit (q = 1/16): Eσ (|0⟩⟨0|) vs. v1
+unweighted
+1-qubit (q = 1/4): v1 raising sign on
+|0⟩⟨0| − 2I
+1-qubit (q = 1/16): wrong e+βω/2 on |1⟩⟨1|,
+|0⟩⟨0|
+1-qubit (q = 1/16): ∥σ x |1⟩⟨0|∥22,σ /∥|1⟩⟨0|∥22,σ
+2-site TFIM (J = 1, h = 3/2):
+[E<1 (S(0)), HS ]
+2-site Pyth. TFIM (J = 3, h = 2):
+R(ε = 1; σ1x ), R(1; σ1y )
+2-site Pyth. TFIM: [E<1 (S(0)), HS ]0,3 ,
+[S(0), σ1x ]0,1
+2-site Pyth. TFIM:
+Γeff (X6 ) = 2Eσ (O6 )/∥O6 ∥22,σ
+3-qubit degenerate Ising (2 channels):
+Eσ (σ0y σ1x σ2x )
+
+1/17 vs. 1/8 (rel. err. 9/8)
+
+Prop. 3.7(a); Lean
+Thm. 27
+Prop. 3.7(b); Lean
+Thm. 28
+Prop. 3.7(c); Lean
+Thm. 29
+Lem. 4.1; Lean Thm. 30
+Prop. 4.5(b)
+
+−7/10 < 0
+16/17, 1/272 (exact: 1/17)
+4 = c2σ > 1
+9i
+(σ0y ⊗ σ1x ) ̸= 0
+− 10
+16/25, 16/25 (exact,
+β-indep.)
+−48/25, 16/25
+
+Prop. 3.9; Suite 2
+
+16777217/16777216 (exact
+match)
+775/257 (exact match)
+
+Thm. 5.5(c); Suite 2
+
+Prop. 4.5; Lean Thm. 31
+
+Thm. 3.5; Suite 4
+
+6
+
+Exact Rational Benchmarks and Finite-Size TFIM Witness
+Diagnostics
+
+6.1
+
+Exact rational benchmarks (zero floating-point arithmetic)
+
+To verify every algebraic identity, counterexample, and bridge formula without floating-point
+rounding, we analyze two exact finite-dimensional lattice benchmarks in src/exact_verify.py
+(AST-audited zero-float SymPy/Fraction):
+x x
+z
+z
+• Pythagorean two-site TFIM (Jp= 3, h = 2): H√
+S = −3σ0 σ1 −2(σ0 +σ1 ) has exact integer
+spectrum {−5, −3, +3, +5} (since J 2 + (2h)2 = 9 + 16 = 5) and strictly rational spectral
+projectors Πn ∈ M4 (Q). Setting u := e−β/4 = 1/2 (β = 4 ln 2), all Gibbs weights, Bohr
+operators S(ω) for S = σ0z (active frequencies ω ∈ {0, ±6, ±10}), KMS norms, Dirichlet forms,
+and single-sector rates Γeff (X) are exact rational numbers. Table 2 reports representative
+verified values, confirming exact equality Γeff (X) = 2Eσ (O)/∥O∥22,σ across all four Bohr
+sectors ν ∈ {2, 6, 8, 10} (exact cancellation of ln 2).
+
+• Degenerate three-qubit Ising model (multi-channel): HS = −σ0z σ1z −σ1z σ2z (eigenvalues
+−2, 0, +2 with degeneracies 2, 4, 2) with two couplings S1 = σ0x , S2 = σ0z (γ1 (2) = 1, γ1 (−2) =
+2−8 , γ2 (0) = 3/2) and O = σ0y ⊗ σ1x ⊗ σ2x confirms L(σ) = 0, degenerate block-pinching
+[S2 (0), HS ] = 0, and exact agreement Eσ (O) = 775/257 with Theorem 3.5.
+
+6.2
+
+Finite-size open-chain TFIM witness diagnostics (N ∈ {4, 6, 8, 10, 12})
+
+We consider the open-boundary transverse-field Ising chain on N qubits with 0-based site
+indexing Λ = {0, 1, . . . , N − 1}:
+HS = −J
+
+N
+−2
+X
+j=0
+
+x
+σjx σj+1
+− h
+
+N
+−1
+X
+
+σjz ,
+
+J = 1.0,
+
+h = 1.5,
+
+(22)
+
+j=0
+
+with single-site coupling S = σjz0 at j0 := ⌊N/2⌋ (Ω0 = {j0 }). At each separation ε ≥ 1 with at
+least one valid site k ∈ {j0 − ε, j0 + ε} ∩ Λ, we optimize the ω = 0 witness ratio over single-site
+12
+
+Table 3: Finite-size open-chain TFIM exact-diagonalization witness ratios Ropt (ε) at J = 1.0, h =
+1.5, j0 = ⌊N/2⌋, S = σjz0 (floating-point ED diagnostics from data/tfim_ed_diagnostics.json;
+maximizing Pauli in parentheses).
+N
+
+β
+
+ε=1
+
+ε=2
+
+ε=3
+
+ε=4
+
+ε=5
+
+4
+4
+6
+6
+8
+8
+10
+10
+12
+12
+
+0.5
+1.0
+0.5
+1.0
+0.5
+1.0
+0.5
+1.0
+0.5
+1.0
+
+0.4176 (Y )
+0.3453 (Y )
+0.2601 (Y )
+0.1979 (Y )
+0.1843 (Y )
+0.1346 (Y )
+0.1416 (Y )
+0.0999 (X)
+0.1147 (Y )
+0.0793 (X)
+
+0.1821 (X)
+0.2040 (X)
+0.1394 (Y )
+0.1251 (X)
+0.1137 (Y )
+0.0886 (X)
+0.0944 (Y )
+0.0696 (X)
+0.0807 (Y )
+0.0575 (X)
+
+—
+—
+0.0865 (X)
+0.0911 (X)
+0.0855 (Y )
+0.0684 (Y )
+0.0768 (Y )
+0.0551 (Y )
+0.0681 (Y )
+0.0465 (Y )
+
+—
+—
+—
+—
+0.0512 (X)
+0.0531 (X)
+0.0569 (Y )
+0.0461 (Y )
+0.0548 (Y )
+0.0397 (Y )
+
+—
+—
+—
+—
+—
+—
+0.0340 (X)
+0.0352 (X)
+0.0406 (Y )
+0.0331 (Y )
+
+(a) Open-chain TFIM witness sweep ( = 1,
+
+h
+
+= 1.5)
+
+(b) Finite-size decay of ω = 0 witness floor
+4 × 10−1
+
+2 × 10−1
+
+3 × 10−1
+
+R
+
+Optimal ω = 0 witness ratio opt(ε)
+
+J
+
+(ε)
+
+2 × 10−1
+Ropt
+
+10−1
+
+10−1
+
+6 × 10−2
+4 × 10−2
+3 × 10−2
+
+1
+
+N
+
+= 6, β = 0.5
+
+N
+
+= 10, β = 0.5
+
+N
+
+= 6, β = 1.0
+
+N
+
+= 10, β = 1.0
+
+N
+
+= 8, β = 0.5
+
+N
+
+= 12, β = 0.5
+
+N
+
+= 8, β = 1.0
+
+N
+
+= 12, β = 1.0
+
+2
+
+6 × 10−2
+
+3
+
+4
+
+Site separation ε = | − 0|
+k
+
+5
+
+ε = 1, β = 0.5
+
+ε = 2, β = 1.0
+
+ε = 1, β = 1.0
+
+ε = 3, β = 0.5
+
+ε = 2, β = 0.5
+
+ε = 3, β = 1.0
+
+4
+
+6
+
+8
+
+10
+
+Chain length ( 0 = ⌊ /2⌋)
+N
+
+j
+
+j
+
+12
+
+N
+
+Figure 1: Finite-size open-chain TFIM witness diagnostics (J = 1.0, h = 1.5, j0 = ⌊N/2⌋, S =
+σjz0 ). (a) Optimal single-site Pauli witness ratio Ropt (ε) versus site separation ε for N ∈
+{6, 8, 10, 12} and β ∈ {0.5, 1.0}. (b) Finite-size decay of Ropt (ε) with chain length N at fixed
+ε ∈ {1, 2, 3}, exhibiting an approximately 1/N -like decay trend consistent with finite-size
+quasiparticle delocalization; no N → ∞ persistence is claimed.
+Pauli operators O ∈ {σkx , σky , σkz }:
+2
+
+Ropt (ε) :=
+
+max
+
+k∈{j0 ±ε}∩Λ
+µ∈{x,y,z}
+
+[S(0), σkµ ] 2,σ
+∥σkµ ∥22,σ
+
+.
+
+By Proposition 3.9, κ(ε) ≥ γ(0)
+2 Ropt (ε) whenever γ(0) > 0. Notice that for 0-based indexing
+with even N (j0 = N/2), the maximum attainable separation is εmax = j0 = N/2 (reached at
+site k = 0), explaining why curves terminate at ε = 2, 3, 4, 5 for N = 4, 6, 8, 10 respectively.
+Q −1 z
+Exploiting exact Z2 spin-flip parity ( N
+j=0 σj = ±1), scripts/generate_figures.py computes exact diagonalization across N ∈ {4, 6, 8, 10, 12} and β ∈ {0.5, 1.0} with energy-grouping
+tolerance 10−10 . At (J, h) = (1.0, 1.5) the finite open-chain spectrum is non-degenerate within
+10−10 for all N ∈ {4, 6, 8, 10, 12}, yielding ∥[S(0), HS ]∥F = 0.0 exactly. Table 3 and Figure 1 report the full diagnostic sweep, while Figure 2 illustrates both the exact-vs-v1 one-qubit Dirichlet
+comparison and the universal KMS–BKM bridge envelope ϕ(x).
+Two empirical features of Table 3 and Figure 1 warrant candid emphasis: (1) at fixed (N, β),
+Ropt (ε) stays strictly positive across the entire chain (e.g., Ropt (5) = 0.0331 at N = 12, β = 1.0),
+13
+
+(a) Exact weighted identity vs. v1 defects (1-qubit)
+
+(b) Exact KMS--BKM bridge factor and envelope
+5
+
+Rate ratio Γeff(X)/(2σ(O)/‖O‖22, σ)
+
+Dirichlet form value
+
+100
+
+10−1
+
+10−2
+
+Exact σ(|0⟩⟨0|) = 1 +e−e−Δ Δ
+v1 unweighted 12 ∑γ(ω)‖[S(ω), O]‖22, σ
+β
+
+β
+
+ω
+
+v1 wrong-sign e+βω/2 on |1⟩⟨1|
+v1 wrong-sign e+βω/2 on |0⟩⟨0|
+
+10−3
+0.0
+
+0.5
+
+1.0
+
+1.5
+
+2.0
+
+2.5
+
+3.0
+Dimensionless inverse temperature βΔ
+
+3.5
+
+x/2
+ϕ(x) = sinh(
+(lower ratio bound)
+x/2)
+
+Single Bohr sector ν: ratio = 1
+ϕ(x)−1 (upper multi-sector bound)
+Multi-sector admissible envelope
+
+4
+3
+2
+1
+0
+
+0
+
+1
+
+2
+
+3
+
+4
+
+5
+
+Bohr gap parameter x = βν (or βΔmax )
+
+6
+
+Figure 2: (a) Comparison on the one-qubit Davies model (HS = diag(0, ∆), S = σ x ) between the exact weighted commutator identity (Theorem 3.5) and Version 1’s unweighted and
+wrong-sign (e+βω/2 ) formulas across β∆ ∈ [0.05, 3.5]. (b) Universal KMS-to-BKM Bohr factor
+x/2
+ϕ(x) = sinh(x/2)
+governing Theorem 5.5: single-sector perturbations (Xν ) satisfy exact equality
+Γeff (X)/(2Eσ (O)/∥O∥22,σ ) = 1, while arbitrary multi-sector off-diagonal perturbations lie strictly
+within [ϕ(β∆max ), ϕ(β∆max )−1 ].
+showing that the ω = 0 secular channel establishes a non-vanishing finite-size witness floor even
+at maximal bulk-to-boundary separation; (2) at fixed ε, Ropt (ε) decreases roughly as 1/N across
+N ∈ {4, 6, 8, 10, 12} (e.g., at ε = 1, β = 1.0, 0.3453 → 0.1979 → 0.1346 → 0.0999 → 0.0793),
+reinforcing why our theorems are stated strictly at finite N with no thermodynamic-limit
+extrapolation.
+
+7
+
+Lean 4 Formalization and Verification Boundary
+
+To guarantee transparent auditability, every algebraic result and counterexample in this
+manuscript is backed by a two-layer machine-checked artifact in https://github.com/
+lluiseriksson/davies-interface-tfim-v2 (release v1.0.0, MIT license):
+1. Standalone zero-Mathlib Lean 4.36.0 formalization (lean/DaviesInterfaceLemmas.
+lean, lean/AuditAxioms.lean): Built from scratch over a quotient-defined exact rational ordered field RatQ and finite-dimensional real matrices Mat D := Fin D -> Fin D ->
+RatQ with zero external dependencies, compiled with -DwarningAsError=true, 0 sorry,
+0 warnings, and 0 native_decide. Running lake env lean on lean/AuditAxioms.lean
+with -DwarningAsError=true confirms that all 39 audited theorems (3 rational/matrix
+core lemmas and 36 domain and counterexample theorems) depend strictly on standard
+Lean axioms within [propext, Classical.choice, Quot.sound].
+2. AST-audited zero-float Python/SymPy verification suite (src/ast_zero_float_audit.
+py, src/exact_verify.py, tests/test_exact_verify.py): Verifies all 5 exact suites (1-qubit
+counterexamples, 2-site Pythagorean TFIM including √
+exact symbolic ln 2 BKM cancellation
+across ν ∈ {2, 6, 8, 10}, 2-site standard TFIM over Q( 10), degenerate 3-qubit two-channel
+Ising model, and exact Fraction scaling tables) with 0 floating-point constructs (enforced
+by AST scan) and 6/6 passing pytest -W error tests.
+Explicit Lean 4 formalization boundary and hypotheses. Table 4 maps every claim of
+the paper to its exact verification tier. In particular, we explicitly note the exact scope of the
+Lean 4 module so its assumptions can be audited directly from this manuscript:
+14
+
+• The Lean 4 theorems work over real finite-dimensional matrices Mat D over RatQ in the
+energy eigenbasis (where σ 1/2 = diag(s) with si > 0, σ = diag(s2i ), and σ 1/4 = diag(qi ) with
+si = qi2 ). Complex Hermitian generalizations (including imaginary phases in i[HLS , O] and
+complex Paulis σ y ) are proved analytically in Sections 3–5 and cross-checked symbolically in
+complex SymPy matrices (src/exact_verify.py).
+• A Bohr pair is packaged by BohrPair D s carrying S : Mat D, r : RatQ (r > 0), g :
+RatQ (g ≥ 0), and the modular axiom hmod (r diag(s)S = S diag(s)), with derived Sdag :=
+mTrans S, gMinus := g * r * r, and weight := g * r.
+• Operator-norm bounds are formalized without square roots via HasOpNormSqBound A M_sq
+(∀v, vecNormSq(Av) ≤ Msq vecNormSq(v)), and the λmin -free global Bohr bound (bohr_
+global_comm_bound_lambda_min_free) uses the root-free rational Young inequality RatQ.
+weighted_young_sq.
+• The analytic Fréchet Taylor expansion of log(τ + ηX) in Proposition 5.2 and the transcendental factor ϕ(βν) = (βν/2)/ sinh(βν/2) are proved analytically in Section 5 (and verified
+symbolically with exact sympy.log on the Pythagorean TFIM); Lean 4 formalizes the exact
+algebraic cancellation of any positive constant sector weight ϕ > 0 (kms_bkm_single_sector_
+rate_identity) and the multi-sector comparison (kms_bkm_multisector_comparison).
+• The N ∈ {4, 6, 8, 10, 12} TFIM diagnostics in Table 3 and Figure 1 are floating-point exact
+diagonalization (scripts/generate_figures.py), kept strictly separate from the zero-float
+verification suite.
+
+8
+
+Conclusions and Reproducibility
+
+We have delivered a self-contained, mathematically repaired, and machine-verified Version 2
+of ARR-2026-79JR2RMHHP93RVAD. Fixing the Bohr/KMS sign convention uncovered a cleaner
+exact identity—Theorem 3.5, expressing the full finite-dimensional Davies KMS Dirichlet form
+as a termwise-nonnegative weighted sum of plain commutators—which simultaneously repairs
+the ω = 0 witness floor (Proposition 3.9) and eliminates Version 1’s flawed positivity-pinning
+lemma in favor of a three-line spatial tail reduction (Theorem 4.6). Coupled with the new
+KMS–BKM Coherence-Rate Bridge (Theorem 5.5), this connects the operator-side separation
+envelope κ(ε) and witness floor Ropt (ε) directly to linearized state-side coherence decay Γeff (X)
+and (conditionally) to excess maintenance power.
+Reproducibility commands. All artifacts are archived at https://github.com/
+lluiseriksson/davies-interface-tfim-v2 (tag v1.0.0) with automated GitHub Actions
+CI:
+lake build
+lake env lean -DwarningAsError=true lean/AuditAxioms.lean
+python src/ast_zero_float_audit.py && python src/exact_verify.py
+pytest -W error -v && python scripts/generate_figures.py
+
+References
+[1] Lluis Eriksson.
+The conditional maintenance work theorem: Operational power
+lower bounds from energy pinching and a split-inclusion blueprint for type iii aqft.
+AIRR.SCIENCE record ARR-2025-76C3S3SSMP8HJ8NF, https://airr.science/papers/
+ARR-2025-76C3S3SSMP8HJ8NF/, 2025.
+[2] E. B. Davies. Markovian master equations. Communications in Mathematical Physics,
+39:91–110, 1974.
+15
+
+Table 4: Exact verification boundary mapping manuscript results to Lean 4.36.0 (39 audited
+theorems), zero-float SymPy (5 suites, 6/6 pytest), analytic proof, and floating-point ED.
+Manuscript result
+
+Lean 4.36.0 theorem(s) (RatQ, real Mat
+D)
+
+SymPy / Analytic / ED
+tier
+
+Lem. 3.2 (modular &
+L(σ) = 0)
+Lem. 3.3 (Lamb-shift
+vanishing)
+Lem. 3.4 (ω = 0 identity)
+Thm. 3.5 (weighted
+commutator)
+Prop. 3.7 (1-qubit counterex.)
+
+StS_commutes_with_s, SSt_commutes_with_s,
+pair_gibbs_stationary
+lambShift_dirichlet_zero (real symmetric
+
+Complex SymPy Suites 1–4;
+analytic proof
+Complex SymPy Suites 1–2;
+analytic proof
+Complex SymPy Suites 2, 4
+Complex SymPy Suites 1–4
+(Herm. & non-Herm.)
+Zero-float SymPy Suite 1
+
+Prop. 3.9 (ω = 0 witness floor)
+Lem. 4.1 (KMS mult. &
+saturation)
+Prop. 4.2 (λmin -free global)
+Prop. 4.5 (Lem. 4.6 refutation)
+Thm. 4.6 (tail suppression)
+
+Prop. 5.2, Cor. 5.3, Rem. 5.4
+Thm. 5.5, Cor. 5.6 (Bridge)
+
+Sec. 6 TFIM sweep
+(N = 4..12)
+
+O)
+omega0_dirichlet_identity
+pair_exact_weighted_commutator_identity,
+davies_full_weighted_commutator_identity
+counterexample_v1_unweighted_qubit,
+counterexample_v1_wrong_sign_neg_
+dirichlet,
+counterexample_v1_wrong_boltzmann_factor
+witness_floor_lower_bound
+kms_left_mul_bound, kms_right_mul_bound,
+kms_comm_bound,
+counterexample_kms_mul_saturation
+bohr_global_comm_bound_lambda_min_free
+counterexample_v1_lemma46_2site_
+pythagorean_tfim
+near_tail_commutator_reduction,
+envelope_suppression_op_tail,
+envelope_suppression_kms_tail
+eigenmode_rate_identity,
+counterexample_prop61_omega0_vanishing
+bohr_sector_invariance_jump,
+kms_bkm_sector_inner_scaling,
+kms_bkm_single_sector_rate_identity,
+kms_bkm_multisector_comparison,
+operational_witness_rate_bridge
+
+N/A (numerical diagnostic)
+
+SymPy Suite 2; ED Table 3
+Zero-float SymPy Suite 1
+
+Zero-float SymPy Suite 2
+Zero-float
+√ SymPy Suites 2–3 (Q
+& Q( 10))
+Zero-float SymPy Suites 2, 5
+
+Analytic Fréchet proof (Sec. 5)
+Exact symbolic ln 2 SymPy
+Suite 2 (ν ∈ {2, 6, 8, 10});
+Thm. 2.2 imported
+
+Floating-point parity-blocked
+ED (generate_figures.py)
+
+[3] Heinz-Peter Breuer and Francesco Petruccione. The Theory of Open Quantum Systems.
+Oxford University Press, 2002.
+Operational influence proxies in a tfim surrogate:
+[4] Lluis Eriksson.
+Non-monotonicity and a controlled ω
+=
+0 witness floor mechanism.
+AIRR.SCIENCE record ARR-2026-483TABVBKH939V3Q, https://airr.science/papers/
+ARR-2026-483TABVBKH939V3Q/, 2026.
+[5] Lluis Eriksson. The heisenberg cut as a resource boundary: An operational outlook from
+coherence maintenance costs. AIRR.SCIENCE record ARR-2025-1Q29S482V08T1VV0, https:
+//airr.science/papers/ARR-2025-1Q29S482V08T1VV0/, 2025.
+[6] Lluis Eriksson. Stress testing the rate inheritance principle: Spectral decoherence rates
+and an operational resource horizon. AIRR.SCIENCE record ARR-2025-1D8QJ84MY09CNBJ8,
+https://airr.science/papers/ARR-2025-1D8QJ84MY09CNBJ8/, 2025.
+[7] Lluis Eriksson.
+Geometric markov bounds and rate inheritance modulo fixed
+points:
+A scalar entropic interface from static locality to davies dynamics.
+AIRR.SCIENCE record ARR-2026-1HR3DENYAZ9S8VCR, https://airr.science/papers/
+ARR-2026-1HR3DENYAZ9S8VCR/, 2026.
+
+16
+
+[8] Ángela Capel, Cambyse Rouzé, and Daniel Stilck França. The modified logarithmic sobolev
+inequality for quantum spin systems: classical and commuting nearest neighbour interactions.
+arXiv preprint arXiv:2009.11817, 2020.
+[9] Eric A. Carlen and Jan Maas. Non-commutative calculus, optimal transport and functional
+inequalities in dissipative quantum systems. Journal of Statistical Physics, 178:319–378,
+2020.
+
+17
+
+

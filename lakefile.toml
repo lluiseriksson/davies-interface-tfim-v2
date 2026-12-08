@@ -1,0 +1,13 @@
+name = "davies-interface-tfim"
+version = "2.0.0"
+defaultTargets = ["DaviesInterfaceLemmas", "AuditAxioms"]
+
+[[lean_lib]]
+name = "DaviesInterfaceLemmas"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]

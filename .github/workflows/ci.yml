@@ -1,0 +1,41 @@
+name: CI — Lean 4.36.0 & Zero-Float Exact Verification
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+
+jobs:
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4.36.0 project (-DwarningAsError=true)
+        run: |
+          lake build
+          lake env lean -DwarningAsError=true lean/AuditAxioms.lean > audit_out.txt
+          cat audit_out.txt
+          if grep -E "sorryAx|Lean.ofReduceBool|Lean.trustCompiler" audit_out.txt; then
+            echo "FORBIDDEN AXIOM DETECTED"
+            exit 1
+          fi
+
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install exact verification dependencies
+        run: pip install sympy pytest
+      - name: AST zero-float audit and exact SymPy/Fraction test suite
+        run: |
+          python src/ast_zero_float_audit.py
+          python src/exact_verify.py
+          pytest -W error -v

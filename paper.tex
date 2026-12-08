@@ -1,0 +1,654 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.45cm,left=2.65cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.\do\/}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\tcode}[1]{{\scriptsize\nolinkurl{#1}}}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calJ}{\mathcal{J}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\bbE}{\mathbb{E}}
+\newcommand{\bbR}{\mathbb{R}}
+\newcommand{\bbC}{\mathbb{C}}
+\newcommand{\bbQ}{\mathbb{Q}}
+\newcommand{\tail}{\operatorname{tail}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Ctrl}{\operatorname{Ctrl}}
+
+\title{\textbf{Finite-Dimensional Davies Interface Lemmas: Exact Weighted Commutator Dirichlet Forms, KMS--BKM Coherence-Rate Bridge, and TFIM Witness Diagnostics}}
+\author{Lluis Eriksson\\
+\small Independent Researcher, Östersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{December 8, 2026 \quad (Version 2 of \texttt{ARR-2026-79JR2RMHHP93RVAD})}
+
+\begin{document}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \put(24,105){\rotatebox{90}{\textcolor[rgb]{0.12,0.24,0.48}{\sffamily\bfseries\fontsize{14}{14}\selectfont AIRR.SCIENCE\ \textperiodcentered\ ARR-2026-79JR2RMHHP93RVAD v2\ [Mathematical Physics]\ 2026-12-08}}}%
+  }%
+}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, machine-checked finite-dimensional technical core linking spatial separation, Davies-generator Dirichlet forms, and linearized coherence-maintenance rates. This Version~2 completely repairs all mathematical, notational, and self-containment defects identified in Version~1 of \texttt{ARR-2026-79JR2RMHHP93RVAD}. First, we adopt a globally consistent Bohr lowering-operator convention $S_\alpha(\omega) := \sum_{E_n - E_m = \omega}\Pi_m S_\alpha \Pi_n$ paired with KMS rates $\gamma_\alpha(-\omega) = e^{-\beta\omega}\gamma_\alpha(\omega)$ and prove exact Gibbs stationarity $\calL(\sigma)=0$, exact Lamb-shift vanishing in the KMS Dirichlet form $\calE_\sigma(O) := -\RePart\langle O, \calL^\dagger(O)\rangle_\sigma$, and the \emph{exact weighted commutator identity}
+\[
+  \calE_\sigma(O) \;=\; \frac{1}{2}\sum_{\alpha \in \calA}\sum_{\omega \in \calB} \sqrt{\gamma_\alpha(\omega)\gamma_\alpha(-\omega)}\,\bigl\|[S_\alpha(\omega), O]\bigr\|_{2,\sigma}^2
+\]
+for every finite-dimensional operator $O \in \calM_D(\bbC)$ (Hermitian or non-Hermitian). Explicit one-qubit rational counterexamples demonstrate why Version~1's unweighted commutator form, its raising-operator KMS sign mismatch (which yielded negative Dirichlet forms), and its $e^{+\beta\omega/2}$ weight all fail. Second, we prove the sharp KMS multiplication bound $\|XO\|_{2,\sigma} \le c_\sigma \|X\|_\infty \|O\|_{2,\sigma}$ with $c_\sigma := (\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma))^{1/4}$ (saturated on one qubit), contrast it with a $\lambda_{\min}(\sigma)$-free global Bohr commutator bound $4\cosh^2(\beta\omega/4)\|S_\alpha(\omega)\|_\infty^2\|O\|_{2,\sigma}^2$, and permanently retire Version~1's flawed positivity-pinning lemma (refuted explicitly on two-site TFIM models). From the exact weighted commutator identity and $[\bbE_{<\varepsilon}(S_\alpha(\omega)), O] = 0$, the spatial tail identity $\calE_\sigma(O) = \frac{1}{2}\sum_{\alpha,\omega} w_\alpha(\omega)\|[\tail_\varepsilon(S_\alpha(\omega)), O]\|_{2,\sigma}^2$ and the $e^{-2\varepsilon/\xi}$ envelope bounds follow in three lines, with honest prefactor scaling $\lambda_{\min}(\sigma)^{-1/2}$ (operator-norm tails) versus $\lambda_{\min}(\sigma)^{-3/2}$ (KMS-norm tails). Third, we give a complete proof of second-order BKM coherence linearization under explicit hypotheses ($X = X^\dagger \ne 0$, $\Delta[X] = 0$) and prove a new \emph{KMS--BKM Coherence-Rate Bridge Theorem}: every Davies generator preserves each Bohr sector $\calX_\nu$ ($\nu > 0$), where the universal factor $\phi(\beta\nu) := (\beta\nu/2)/\sinh(\beta\nu/2)$ cancels identically to yield $\Gamma_{\mathrm{eff}}(X) = 2\calE_\sigma(O)/\|O\|_{2,\sigma}^2$ (and a two-sided $\phi(\beta\Delta_{\max})$ comparison across mixed sectors), directly bridging $\kappa(\varepsilon)$ and the $\omega=0$ witness floor to $\dot{C}_{\mathrm{loss}}$ and (conditionally on \cite{eriksson_maint}) to excess maintenance power $P_{\mathrm{extra}}$. All 39 finite-dimensional real-matrix algebraic and counterexample theorems are formally verified in standalone zero-Mathlib Lean~4.36.0 (\texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 \texttt{native\_decide}), cross-checked by an AST-audited zero-float Python/SymPy suite (5 suites, 6/6 \texttt{pytest -W error}), and accompanied by parity-blocked open-chain TFIM exact-diagonalization diagnostics ($N \in \{4,6,8,10,12\}$). Explicit non-claims: all results are strictly finite-dimensional; no thermodynamic-limit, Lieb--Robinson derivation of Bohr tails, or modified-dynamics claims are made.
+\end{abstract}
+
+\section{Scope, Version~2 Repairs, and Explicit Non-Claims}\label{sec:scope}
+
+This manuscript is a strictly finite-dimensional mathematical-physics technical core for open quantum systems governed by Davies generators \cite{davies1974,breuer2002}. It forms the operator/state analytical backbone for the finite-size transverse-field Ising model (TFIM) influence-proxy diagnostics of \cite{eriksson_tfim}, the $\omega=0$ witness-floor framework of \cite{eriksson_cut,eriksson_rate}, and the entropic rate-inheritance interface of \cite{eriksson_geom}, while importing the conditional coherence-maintenance work inequality of \cite{eriksson_maint} solely as a clearly demarcated external input. For thermodynamic-limit frameworks relating correlation decay to modified log-Sobolev inequalities we refer to \cite{capel2020,carlen2020}.
+
+\paragraph{Summary of mathematical repairs from Version~1.}
+Hostile audits of Version~1 of \texttt{ARR-2026-79JR2RMHHP93RVAD} identified three material defects and several self-containment gaps. Version~2 resolves every item completely:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{KMS/Bohr sign contradiction repaired and upgraded (Section~\ref{sec:davies}):} Version~1 paired raising Bohr operators ($E_m - E_n = \omega$) with $\gamma(-\omega)=e^{-\beta\omega}\gamma(\omega)$ and the dissipator $S(\omega)^\dagger O S(\omega) - \frac{1}{2}\{S(\omega)^\dagger S(\omega), O\}$, breaking $\calL(\sigma)=0$ and pairwise nonnegativity (yielding $\calE_\sigma(O) = -7/10 < 0$ on a one-qubit example). Using the standard lowering convention $S_\alpha(\omega) := \sum_{E_n - E_m = \omega} \Pi_m S_\alpha \Pi_n$ with $\gamma_\alpha(-\omega) = e^{-\beta\omega}\gamma_\alpha(\omega)$ restores $\calL(\sigma)=0$ and collapses the Bohr-mode sum into the \emph{exact weighted commutator identity} (Theorem~\ref{thm:weighted_comm}) with symmetric weights $w_\alpha(\omega) = \gamma_\alpha(\omega)e^{-\beta\omega/2} = \sqrt{\gamma_\alpha(\omega)\gamma_\alpha(-\omega)}$, valid for all $O \in \calM_D(\bbC)$.
+  \item \textbf{Flawed positivity-pinning lemma retired (Section~\ref{sec:tails}):} Version~1's Lemma~4.6 decomposed bare $S = S_{\mathrm{near}} + \delta S_{\mathrm{tail}}$ and claimed $\calE_\delta(O) = \delta^2 \calE_{\mathrm{tail}}(O)$. That statement is false for interacting Hamiltonians (for local $S = \sigma_0^z$ on two-site TFIM, $S_{\mathrm{tail}} = 0$ yet $\calE_\sigma(\sigma_1^z) > 0$), while decomposing $S(\omega)$ after Bohr projection breaks $[H_S, \bbE_{<\varepsilon}(S(\omega))] = 0$ and detailed balance (Proposition~\ref{prop:lemma46_refutation}). Replacing it directly with $[\bbE_{<\varepsilon}(S_\alpha(\omega)), O] = 0$ inside Theorem~\ref{thm:weighted_comm} proves the exact spatial-tail identity $\calE_\sigma(O) = \frac{1}{2}\sum_{\alpha,\omega} w_\alpha(\omega)\|[\tail_\varepsilon(S_\alpha(\omega)), O]\|_{2,\sigma}^2$ in three lines (Theorem~\ref{thm:envelope}), preserving the $e^{-2\varepsilon/\xi}$ exponent with exact constants.
+  \item \textbf{Self-contained BKM linearization and new KMS--BKM Bridge (Section~\ref{sec:bkm}):} All omitted definitions (tensor lattice, $\bbE_{<\varepsilon}$, $\tail_\varepsilon$, IR exclusion, BKM inner product, Bohr sectors $\calX_\nu$) and proofs are supplied in full. Missing hypotheses ($X = X^\dagger \ne 0$, $\Delta[X] = 0$, $\nu > 0$) are restored, and Theorem~\ref{thm:bridge} bridges $\calE_\sigma(O)/\|O\|_{2,\sigma}^2$ directly to $\Gamma_{\mathrm{eff}}(X)$ and $\dot{C}_{\mathrm{loss}}$.
+  \item \textbf{Editorial, notational, and verification hygiene:} Symbol overloads are eliminated (Table~\ref{tab:symbols}), the duplicate Figure~2 of Version~1 is replaced by a two-panel analytical diagnostic, and all proofs and benchmarks are backed by a public MIT repository (\url{https://github.com/lluiseriksson/davies-interface-tfim-v2}, tag \texttt{v1.0.0}) with 39 audited Lean~4.36.0 theorems and 5 AST-audited zero-float SymPy verification suites.
+\end{enumerate}
+
+\paragraph{Explicit non-claims.}
+We make \emph{no} thermodynamic-limit ($N \to \infty$) claims; our envelope prefactors in Theorem~\ref{thm:envelope} depend on $|\calB_{\ge\omega_*}|$, $c_\sigma^2 = (\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma))^{1/2}$, and $\lambda_{\min}(\sigma)^{-1}$, which grow exponentially in $N\beta$. We do \emph{not} derive exponential Bohr-tail decay $\|\tail_\varepsilon(S_\alpha(\omega))\| \le A(1+\varepsilon)^p e^{-\varepsilon/\xi}$ from Hamiltonian locality or Lieb--Robinson bounds; it is an explicit hypothesis of Theorem~\ref{thm:envelope}. We do \emph{not} prove the external maintenance inequality (Theorem~\ref{thm:maint}), nor do we propose modified quantum dynamics, collapse mechanisms, or Born-rule derivations.
+
+\begin{table}[t]
+\centering
+\caption{Disjoint notation used throughout Version~2 (eliminating all Version~1 symbol overloads).}
+\label{tab:symbols}
+\small
+\begin{tabular}{@{}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition and domain} \\
+\midrule
+$\calH$, $D = \dim\calH$ & Finite-dimensional Hilbert space; $\calM_D(\bbC)$ is the algebra of $D\times D$ complex matrices. \\
+$H_S = \sum_{n=1}^M E_n \Pi_n$ & System Hamiltonian with distinct eigenvalues $E_1 < \dots < E_M$ and spectral projectors $\Pi_n$. \\
+$\sigma = e^{-\beta H_S}/Z$ & Thermal Gibbs state at inverse temperature $\beta > 0$; $p_n = e^{-\beta E_n}/Z$, $\Delta_{\max} = E_M - E_1$. \\
+$\Delta[\rho] = \sum_n \Pi_n \rho \Pi_n$ & Energy-block pinching channel; relative-entropy coherence $C(\rho) = S(\rho\|\Delta[\rho])$. \\
+$\calB$, $\calB_{\ge\omega_*}$ & Finite Bohr frequency set $\{E_n - E_m\}$; IR-excluded subset $\{\omega \in \calB : |\omega| \ge \omega_*\}$. \\
+$\Lambda$, $\Omega_0$, $\Omega_\varepsilon$ & Lattice $\{0,\dots,N-1\}$, coupling support $\Omega_0 \subset \Lambda$, far region $\{j\in\Lambda : d(j,\Omega_0)\ge\varepsilon\}$. \\
+$\calA_\varepsilon$, $\calA_\varepsilon^{\mathrm{sa}}$ & Observables supported on $\Omega_\varepsilon$ ($\calA_\varepsilon \subset \calM_D(\bbC)$) and their Hermitian subspace $\calA_\varepsilon^{\mathrm{sa}}$. \\
+$S_\alpha(\omega)$, $w_\alpha(\omega)$ & Lowering Bohr operator $\sum_{E_n-E_m=\omega}\Pi_m S_\alpha\Pi_n$; symmetric weight $w_\alpha(\omega) = \gamma_\alpha(\omega)e^{-\beta\omega/2} = \sqrt{\gamma_\alpha(\omega)\gamma_\alpha(-\omega)}$. \\
+$\langle A, B\rangle_\sigma$, $c_\sigma$ & KMS inner product $\Tr(\sigma^{1/2}A^\dagger\sigma^{1/2}B)$, norm $\|A\|_{2,\sigma}$; multiplication constant $c_\sigma = (\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma))^{1/4}$. \\
+$\calE_\sigma(O)$, $\kappa(\varepsilon)$ & KMS Dirichlet form $-\RePart\langle O, \calL^\dagger(O)\rangle_\sigma$; separation envelope $\sup_{0\ne O\in\calA_\varepsilon^{\mathrm{sa}}}\calE_\sigma(O)/\|O\|_{2,\sigma}^2$. \\
+$\calX_\nu$, $\phi(x)$ & Bohr perturbation sector $\{X : \Pi_m X\Pi_n = 0 \text{ if } |E_m-E_n|\ne\nu\}$ ($\nu > 0$); factor $\phi(x) = \frac{x/2}{\sinh(x/2)}$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Finite-Dimensional Operational Core}\label{sec:operational}
+
+Let $\calH$ have finite dimension $D < \infty$ and let $H_S = \sum_{n=1}^M E_n \Pi_n$ be Hermitian with distinct eigenvalues $E_1 < \dots < E_M$ and orthogonal spectral projections $\Pi_n$ ($\Pi_n = \Pi_n^\dagger$, $\Pi_m\Pi_n = \delta_{mn}\Pi_n$, $\sum_{n=1}^M \Pi_n = I$). At inverse temperature $\beta = (k_B T)^{-1} > 0$, the Gibbs state $\sigma := e^{-\beta H_S}/Z$ ($Z := \Tr(e^{-\beta H_S})$) is strictly positive definite ($\sigma \succ 0$) with eigenvalues $p_n = e^{-\beta E_n}/Z$, $\lambda_{\max}(\sigma) = p_1$, and $\lambda_{\min}(\sigma) = p_M$.
+
+\begin{definition}[Energy-block pinching and Umegaki coherence]\label{def:pinching}
+The \emph{energy-block pinching channel} $\Delta : \calM_D(\bbC) \to \calM_D(\bbC)$ is
+\[
+  \Delta[\rho] := \sum_{n=1}^M \Pi_n \rho \Pi_n.
+\]
+For any full-rank density operator $\rho \succ 0$ ($\rho = \rho^\dagger$, $\Tr\rho = 1$), the \emph{relative-entropy coherence} is
+\[
+  C(\rho) := S\bigl(\rho \,\big\|\, \Delta[\rho]\bigr) = \Tr\bigl(\rho(\log\rho - \log\Delta[\rho])\bigr) \ge 0,
+\]
+with equality if and only if $\rho = \Delta[\rho]$. Under a trace-preserving, completely positive GKLS semigroup $\rho_t = e^{t\calL}(\rho)$ with $\calL(\sigma) = 0$ and $\calL \circ \Delta = \Delta \circ \calL$ (automatic for Davies generators), the \emph{instantaneous coherence loss rate} is
+\[
+  \dot{C}_{\mathrm{loss}}(\rho) := -\left.\frac{d}{dt}\right|_{t=0} C(e^{t\calL}(\rho)).
+\]
+\end{definition}
+
+Following the operational framework of \cite{eriksson_maint}, let $\Ctrl(\rho)$ denote the class of admissible Markovian battery-assisted control strategies $s$ that maintain $\rho$ as a stationary state against the background thermal generator $\calL$ while drawing steady power $P(s)$ from a work reservoir, and let $\Ctrl(\Delta[\rho])$ denote the corresponding paired strategies maintaining the pinched state $\Delta[\rho]$. The \emph{excess coherence-maintenance power} is defined over paired strategies against efficient/free diagonal baselines by $P_{\mathrm{extra}}(\rho) := \inf_{(s, s_{\mathrm{diag}})} [P(s) - P(s_{\mathrm{diag}})]$. We record the imported thermodynamic lower bound solely as an external input:
+
+\begin{theorem}[Imported maintenance inequality {\cite[Theorem~1, v2]{eriksson_maint}}]\label{thm:maint}
+If $\Ctrl(\rho) \ne \emptyset$ and $\Ctrl(\Delta[\rho]) \ne \emptyset$, then in the paired-strategy operational sense of \cite{eriksson_maint},
+\[
+  P_{\mathrm{extra}}(\rho) \;\ge\; k_B T\,\dot{C}_{\mathrm{loss}}(\rho).
+\]
+\end{theorem}
+
+In Section~\ref{sec:bkm} (Corollary~\ref{cor:op_bridge}), we bridge this external operational inequality to our operator-side KMS Dirichlet bounds via the exact KMS--BKM rate identity on Bohr perturbation sectors.
+
+\section{Consistent Davies Generators and the Exact Weighted Commutator Identity}\label{sec:davies}
+
+Let $\{S_\alpha\}_{\alpha \in \calA}$ be a finite family of Hermitian system--bath coupling operators ($S_\alpha = S_\alpha^\dagger \in \calM_D(\bbC)$). Let $\calB := \{E_n - E_m : 1 \le m, n \le M\} \subset \bbR$ be the finite set of Bohr frequencies (symmetric under $\omega \mapsto -\omega$).
+
+\begin{definition}[Lowering Bohr operators and finite-dimensional Davies generator]\label{def:davies}
+For each $\alpha \in \calA$ and $\omega \in \calB$, define the \emph{lowering Bohr operator}
+\begin{equation}\label{eq:bohr_def}
+  S_\alpha(\omega) := \sum_{\substack{1\le m,n\le M \\ E_n - E_m = \omega}} \Pi_m S_\alpha \Pi_n.
+\end{equation}
+Let $H_{\mathrm{LS}} = H_{\mathrm{LS}}^\dagger$ be a Lamb-shift Hamiltonian commuting with $H_S$ ($[H_{\mathrm{LS}}, H_S] = 0$), and let $\{\gamma_\alpha(\omega)\}_{\alpha\in\calA,\,\omega\in\calB}$ be nonnegative bath rates ($\gamma_\alpha(\omega) \ge 0$) satisfying the \emph{KMS detailed-balance condition}
+\begin{equation}\label{eq:kms_rates}
+  \gamma_\alpha(-\omega) = e^{-\beta\omega}\,\gamma_\alpha(\omega) \qquad (\forall \alpha \in \calA,\; \omega \in \calB).
+\end{equation}
+Define the \emph{symmetric Bohr weights}
+\begin{equation}\label{eq:sym_weight}
+  w_\alpha(\omega) := \gamma_\alpha(\omega)\,e^{-\beta\omega/2} = \sqrt{\gamma_\alpha(\omega)\,\gamma_\alpha(-\omega)} = w_\alpha(-\omega) \ge 0.
+\end{equation}
+The \emph{Schrödinger-picture Davies generator} $\calL$ and its \emph{Heisenberg-picture dual} $\calL^\dagger$ (with respect to the Hilbert--Schmidt inner product $\Tr(A^\dagger B)$) are given by
+\begin{align}
+  \calL(\rho) &= -i[H_{\mathrm{LS}}, \rho] + \sum_{\alpha\in\calA}\sum_{\omega\in\calB} \gamma_\alpha(\omega)\!\left(S_\alpha(\omega)\rho S_\alpha(\omega)^\dagger - \frac{1}{2}\bigl\{S_\alpha(\omega)^\dagger S_\alpha(\omega), \rho\bigr\}\right), \label{eq:L_schr}\\
+  \calL^\dagger(O) &= +i[H_{\mathrm{LS}}, O] + \sum_{\alpha\in\calA}\sum_{\omega\in\calB} \gamma_\alpha(\omega)\!\left(S_\alpha(\omega)^\dagger O S_\alpha(\omega) - \frac{1}{2}\bigl\{S_\alpha(\omega)^\dagger S_\alpha(\omega), O\bigr\}\right). \label{eq:L_heis}
+\end{align}
+\end{definition}
+
+For any $A, B \in \calM_D(\bbC)$, define the \emph{KMS inner product}, \emph{KMS norm}, and \emph{KMS Dirichlet form} by
+\begin{equation}\label{eq:kms_dirichlet}
+  \langle A, B \rangle_\sigma := \Tr\bigl(\sigma^{1/2} A^\dagger \sigma^{1/2} B\bigr), \qquad \|A\|_{2,\sigma} := \sqrt{\langle A, A \rangle_\sigma}, \qquad \calE_\sigma(O) := -\RePart\langle O, \calL^\dagger(O)\rangle_\sigma.
+\end{equation}
+Note that $\langle A, B\rangle_\sigma = \sum_{m,n} (p_m p_n)^{1/2} \Tr(\Pi_m A^\dagger \Pi_n B)$ is a genuine positive-definite inner product on $\calM_D(\bbC)$, and satisfies adjoint invariance $\|A^\dagger\|_{2,\sigma} = \|A\|_{2,\sigma}$.
+
+\begin{lemma}[Modular relations and exact Gibbs stationarity]\label{lem:modular}
+For every $\alpha \in \calA$, $\omega \in \calB$, and $s \in \bbR$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item $\sum_{\omega\in\calB} S_\alpha(\omega) = S_\alpha$, $S_\alpha(\omega)^\dagger = S_\alpha(-\omega)$, and $[H_S, S_\alpha(\omega)] = -\omega S_\alpha(\omega)$.
+  \item $\sigma^s S_\alpha(\omega) \sigma^{-s} = e^{+s\beta\omega} S_\alpha(\omega)$ and $\sigma^s S_\alpha(\omega)^\dagger \sigma^{-s} = e^{-s\beta\omega} S_\alpha(\omega)^\dagger$; equivalently, $S_\alpha(\omega)\sigma^s = e^{-s\beta\omega}\sigma^s S_\alpha(\omega)$.
+  \item $[S_\alpha(\omega)^\dagger S_\alpha(\omega), H_S] = 0$ and $[S_\alpha(\omega)^\dagger S_\alpha(\omega), \sigma^s] = 0$.
+  \item Exact Gibbs stationarity holds: $\calL(\sigma) = 0$ (and in fact each $\{\pm\omega\}$ pair annihilates $\sigma$ individually).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Completeness $\sum_n \Pi_n = I$ gives $\sum_\omega S_\alpha(\omega) = S_\alpha$; taking adjoints swaps $(m, n)$ and negates $E_n - E_m$; and $H_S \Pi_m S_\alpha \Pi_n - \Pi_m S_\alpha \Pi_n H_S = (E_m - E_n)\Pi_m S_\alpha \Pi_n = -\omega \Pi_m S_\alpha \Pi_n$.
+(ii) Since $\sigma^s \Pi_m = p_m^s \Pi_m$ and $\Pi_n \sigma^{-s} = p_n^{-s} \Pi_n$, each summand picks up $(p_m/p_n)^s = e^{s\beta(E_n - E_m)} = e^{s\beta\omega}$. Taking adjoints gives the second relation.
+(iii) Every term in $S_\alpha(\omega)^\dagger S_\alpha(\omega) = \sum_{E_n - E_m = \omega} \Pi_n S_\alpha \Pi_m S_\alpha \Pi_n$ is block-diagonal in the eigenbasis of $H_S$, hence commutes with $H_S$ and $\sigma^s$.
+(iv) Since $[H_{\mathrm{LS}}, \sigma] = 0$, the Lamb-shift commutator vanishes on $\sigma$. For any pair $\{\omega, -\omega\}$, using (ii) at $s = 1$ and (iii), the $\omega$ and $-\omega$ Schrödinger terms sum to
+\[
+  \bigl(\gamma_\alpha(\omega)e^{-\beta\omega} - \gamma_\alpha(-\omega)\bigr)\sigma S_\alpha(\omega)S_\alpha(\omega)^\dagger
+  + \bigl(\gamma_\alpha(-\omega)e^{+\beta\omega} - \gamma_\alpha(\omega)\bigr)\sigma S_\alpha(\omega)^\dagger S_\alpha(\omega) = 0
+\]
+by \eqref{eq:kms_rates}. At $\omega = 0$, $S_\alpha(0)\sigma = \sigma S_\alpha(0)$ makes the $\omega = 0$ term vanish identically.
+\end{proof}
+
+\begin{lemma}[Exact Lamb-shift vanishing]\label{lem:lamb}
+For any Hermitian $H_{\mathrm{LS}}$ commuting with $H_S$ and \emph{any} $O \in \calM_D(\bbC)$,
+\[
+  \RePart\bigl\langle O,\, i[H_{\mathrm{LS}}, O]\bigr\rangle_\sigma = 0.
+\]
+Moreover, if $O = O^\dagger$, then $\langle O, i[H_{\mathrm{LS}}, O]\rangle_\sigma = 0$ identically.
+\end{lemma}
+
+\begin{proof}
+Set $A := \sigma^{1/4} O \sigma^{1/4}$. Because $[H_{\mathrm{LS}}, \sigma^{1/4}] = 0$, cyclicity of trace yields
+\[
+  \bigl\langle O,\, i[H_{\mathrm{LS}}, O]\bigr\rangle_\sigma = i\Tr\bigl(A^\dagger H_{\mathrm{LS}} A - A^\dagger A H_{\mathrm{LS}}\bigr) = i\Bigl(\Tr\bigl(A A^\dagger H_{\mathrm{LS}}\bigr) - \Tr\bigl(A^\dagger A H_{\mathrm{LS}}\bigr)\Bigr).
+\]
+Because $A A^\dagger$, $A^\dagger A$, and $H_{\mathrm{LS}}$ are Hermitian, both traces are real, so the expression is purely imaginary and its real part vanishes identically. When $O = O^\dagger$, $A = A^\dagger$ so $A A^\dagger = A^\dagger A$ and the entire inner product is zero.
+\end{proof}
+
+\begin{lemma}[Exact $\omega = 0$ Dirichlet identity]\label{lem:omega0}
+For the $\omega = 0$ channel $\calL_{\alpha,0}^\dagger(O) := \gamma_\alpha(0)\bigl(S_\alpha(0) O S_\alpha(0) - \frac{1}{2}\{S_\alpha(0)^2, O\}\bigr)$ with $[S_\alpha(0), H_S] = 0$ and $S_\alpha(0) = S_\alpha(0)^\dagger$, one has for every $O \in \calM_D(\bbC)$:
+\[
+  \calE_{\sigma}^{(\alpha,0)}(O) := -\RePart\bigl\langle O,\, \calL_{\alpha,0}^\dagger(O)\bigr\rangle_\sigma = \frac{\gamma_\alpha(0)}{2}\bigl\|[S_\alpha(0), O]\bigr\|_{2,\sigma}^2.
+\]
+\end{lemma}
+
+\begin{proof}
+This is the $\omega = 0$ special case of Theorem~\ref{thm:weighted_comm} below, and also follows directly from $[S_\alpha(0), \sigma^{1/2}] = 0$ and trace cyclicity: $\langle O, S_\alpha(0) O S_\alpha(0)\rangle_\sigma = \langle S_\alpha(0) O, O S_\alpha(0)\rangle_\sigma$, $\langle O, S_\alpha(0)^2 O\rangle_\sigma = \|S_\alpha(0) O\|_{2,\sigma}^2$, and $\langle O, O S_\alpha(0)^2\rangle_\sigma = \|O S_\alpha(0)\|_{2,\sigma}^2$.
+\end{proof}
+
+\begin{theorem}[Exact weighted commutator Dirichlet identity]\label{thm:weighted_comm}
+Under Definition~\ref{def:davies}, for \emph{every} finite-dimensional operator $O \in \calM_D(\bbC)$ (Hermitian or non-Hermitian), the KMS Dirichlet form admits the exact, termwise-nonnegative commutator representation
+\begin{equation}\label{eq:exact_weighted_comm}
+  \calE_\sigma(O) \;=\; \frac{1}{2}\sum_{\alpha\in\calA}\sum_{\omega\in\calB} w_\alpha(\omega)\,\bigl\|[S_\alpha(\omega), O]\bigr\|_{2,\sigma}^2,
+\end{equation}
+where $w_\alpha(\omega) = \gamma_\alpha(\omega)e^{-\beta\omega/2} = \sqrt{\gamma_\alpha(\omega)\gamma_\alpha(-\omega)} = w_\alpha(-\omega) \ge 0$. In particular, every Bohr pair $\{\pm\omega\}$ contributes $\frac{1}{2}w_\alpha(\omega)\bigl(\|[S_\alpha(\omega), O]\|_{2,\sigma}^2 + \|[S_\alpha(-\omega), O]\|_{2,\sigma}^2\bigr) \ge 0$, and the $\omega = 0$ summand equals $\frac{1}{2}\gamma_\alpha(0)\|[S_\alpha(0), O]\|_{2,\sigma}^2$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:lamb}, the Lamb-shift commutator drops out of $\calE_\sigma(O)$. Fix $\alpha \in \calA$ and $\omega \in \calB$, and abbreviate $S_\omega := S_\alpha(\omega)$. By Lemma~\ref{lem:modular}(ii) at $s = 1/2$, $\sigma^{1/2} S_\omega^\dagger = e^{-\beta\omega/2} S_\omega^\dagger \sigma^{1/2}$ and $S_\omega \sigma^{1/2} = e^{-\beta\omega/2} \sigma^{1/2} S_\omega$. We evaluate the three inner products in $-\RePart\langle O, \calL_{\alpha,\omega}^\dagger(O)\rangle_\sigma$:
+\begin{align*}
+  \bigl\langle O,\, S_\omega^\dagger O S_\omega \bigr\rangle_\sigma
+    &= \Tr\!\bigl(\sigma^{1/2} O^\dagger \sigma^{1/2} S_\omega^\dagger O S_\omega\bigr)
+     = e^{-\beta\omega/2}\bigl\langle S_\omega O,\, O S_\omega \bigr\rangle_\sigma,\\
+  \bigl\langle O,\, S_\omega^\dagger S_\omega O \bigr\rangle_\sigma
+    &= \Tr\!\bigl(\sigma^{1/2} O^\dagger \sigma^{1/2} S_\omega^\dagger S_\omega O\bigr)
+     = e^{-\beta\omega/2}\|S_\omega O\|_{2,\sigma}^2,\\
+  \bigl\langle O,\, O S_\omega^\dagger S_\omega \bigr\rangle_\sigma
+    &= \Tr\!\bigl(S_\omega \sigma^{1/2} O^\dagger \sigma^{1/2} O S_\omega^\dagger\bigr)
+     = e^{-\beta\omega/2}\|O S_{-\omega}\|_{2,\sigma}^2,
+\end{align*}
+where the last line uses trace cyclicity and $S_\omega^\dagger = S_{-\omega}$. Multiplying by $\gamma_\alpha(\omega)$ and substituting $w_\alpha(\omega) = \gamma_\alpha(\omega)e^{-\beta\omega/2}$, we obtain for each channel:
+\begin{equation}\label{eq:per_channel}
+  -\RePart\bigl\langle O,\, \calL_{\alpha,\omega}^\dagger(O)\bigr\rangle_\sigma
+  = w_\alpha(\omega)\!\left(\frac{1}{2}\|S_\omega O\|_{2,\sigma}^2 + \frac{1}{2}\|O S_{-\omega}\|_{2,\sigma}^2 - \RePart\langle S_\omega O, O S_\omega\rangle_\sigma\right).
+\end{equation}
+Summing \eqref{eq:per_channel} over all $\omega \in \calB$ and reindexing $\omega \mapsto -\omega$ in the middle term—using the \emph{evenness} $w_\alpha(-\omega) = w_\alpha(\omega)$ from \eqref{eq:sym_weight}—gives
+\[
+  \sum_{\omega\in\calB} \frac{1}{2}w_\alpha(\omega)\|O S_{-\omega}\|_{2,\sigma}^2 = \sum_{\omega\in\calB} \frac{1}{2}w_\alpha(\omega)\|O S_\omega\|_{2,\sigma}^2.
+\]
+Recombining all three terms under a single sum over $\omega \in \calB$ yields
+\[
+  \sum_{\omega\in\calB} w_\alpha(\omega)\!\left(\frac{1}{2}\|S_\omega O\|_{2,\sigma}^2 + \frac{1}{2}\|O S_\omega\|_{2,\sigma}^2 - \RePart\langle S_\omega O, O S_\omega\rangle_\sigma\right)
+  = \frac{1}{2}\sum_{\omega\in\calB} w_\alpha(\omega)\bigl\|[S_\omega, O]\bigr\|_{2,\sigma}^2. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Resolution of Version~1's three Dirichlet-form discrepancies]\label{rem:v1_errors}
+Theorem~\ref{thm:weighted_comm} simultaneously resolves the two historical errors from the initial draft and Version~1:
+(a) the initial unweighted commutator sum $\frac{1}{2}\sum_\omega \gamma(\omega)\|[S(\omega), O]\|_{2,\sigma}^2$ omitted the Boltzmann factor $e^{-\beta\omega/2}$;
+(b) Version~1's corrected formula $\sum_\omega \gamma(\omega)e^{+\beta\omega/2}\RePart\langle S(\omega)O, [S(\omega), O]\rangle_\sigma$ had the wrong sign in the exponent (inherited from mixing raising operators $E_m - E_n = \omega$ with $\gamma(-\omega) = e^{-\beta\omega}\gamma(\omega)$) and missed the $\omega\mapsto-\omega$ symmetrization that restores the plain weighted commutator form \eqref{eq:exact_weighted_comm} for arbitrary (even non-Hermitian) $O$.
+\end{remark}
+
+\begin{proposition}[Explicit one-qubit counterexamples to Version~1]\label{prop:qubit_cex}
+Consider a single qubit $H_S = \operatorname{diag}(0, \Delta)$ ($\Delta > 0$) with $q := e^{-\beta\Delta} \in (0, 1)$, Gibbs state $\sigma = \operatorname{diag}(1, q)/(1+q)$, and coupling $S = \sigma^x = |0\rangle\langle 1| + |1\rangle\langle 0|$, so $S(+\Delta) = |0\rangle\langle 1|$ and $S(-\Delta) = |1\rangle\langle 0|$ with $\gamma(+\Delta)=1$, $\gamma(-\Delta)=q$, and $w(\pm\Delta) = q^{1/2}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Unweighted commutator error:} For $O_0 = |0\rangle\langle 0|$ at $q = 1/16$, the exact Dirichlet form is $\calE_\sigma(O_0) = q/(1+q) = 1/17$, whereas the unweighted sum $\frac{1}{2}\sum_\omega \gamma(\omega)\|[S(\omega), O_0]\|_{2,\sigma}^2 = q^{1/2}/2 = 1/8 \ne 1/17$ (relative error $9/8 = 112.5\%$; at $q = 1/4$ it gives $1/4$ vs.\ $1/5$, a $25\%$ error).
+  \item \emph{Raising-convention KMS sign contradiction (negative Dirichlet form):} Under Version~1's literal raising convention $S_{\mathrm{v1}}(+\Delta) = |1\rangle\langle 0|$, $\gamma(+\Delta)=1$, $\gamma(-\Delta) = q$ with $q = 1/4$, one has $\calL_{\mathrm{v1}}(\sigma) \ne 0$, and for the Hermitian observable $O_{\mathrm{neg}} = |0\rangle\langle 0| - 2I$, the Dirichlet form evaluates to $\calE_{\mathrm{v1}}(O_{\mathrm{neg}}) = -7/10 < 0$, refuting pairwise nonnegativity.
+  \item \emph{Wrong Boltzmann sign $e^{+\beta\omega/2}$:} On the true stationary generator at $q = 1/16$, replacing $e^{-\beta\omega/2}$ by $e^{+\beta\omega/2}$ in Version~1's Lemma~4.3 gives $16/17$ instead of $1/17$ on $O_1 = |1\rangle\langle 1|$ (off by $q^{-1} = 16$) and $1/272$ instead of $1/17$ on $O_0 = |0\rangle\langle 0|$ (off by $q = 1/16$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct $2\times 2$ arithmetic; all three identities are machine-checked over $\bbQ$ in Lean~4 (\tcode{counterexample_v1_unweighted_qubit}, \tcode{counterexample_v1_wrong_sign_neg_dirichlet}, and \tcode{counterexample_v1_wrong_boltzmann_factor}), cross-checked in \code{src/exact_verify.py} (Suite~1), and illustrated in Figure~\ref{fig:bohr_bkm}(a).
+\end{proof}
+
+We now define the spatial lattice and separation-dependent decoherence envelope cleanly.
+
+\begin{definition}[Finite lattice, far observables, and separation envelope]\label{def:lattice}
+Let $\Lambda = \{0, 1, \dots, N-1\}$ be a finite metric graph with distance $d(\cdot, \cdot)$, local Hilbert spaces $\calH_j \cong \bbC^{d_j}$, and $\calH = \bigotimes_{j\in\Lambda} \calH_j$ ($D = \prod_{j\in\Lambda} d_j$). Fix a coupling region $\Omega_0 \subset \Lambda$. For $\varepsilon \ge 0$, define the \emph{far region} $\Omega_\varepsilon := \{j \in \Lambda : d(j, \Omega_0) \ge \varepsilon\}$ and its complement $\Omega_\varepsilon^c := \Lambda \setminus \Omega_\varepsilon$. The algebra of \emph{far-supported observables} is
+\[
+  \calA_\varepsilon := \bigl\{ I_{\Omega_\varepsilon^c} \otimes O_{\Omega_\varepsilon} : O_{\Omega_\varepsilon} \in \calM_{\dim\calH_{\Omega_\varepsilon}}(\bbC) \bigr\} \subset \calM_D(\bbC),
+\]
+with Hermitian subspace $\calA_\varepsilon^{\mathrm{sa}} := \{O \in \calA_\varepsilon : O = O^\dagger\}$. The \emph{separation-dependent decoherence rate envelope} is
+\[
+  \kappa(\varepsilon) := \sup_{0 \ne O \in \calA_\varepsilon^{\mathrm{sa}}} \frac{\calE_\sigma(O)}{\|O\|_{2,\sigma}^2} \;\le\; \kappa_{\bbC}(\varepsilon) := \sup_{0 \ne O \in \calA_\varepsilon} \frac{\calE_\sigma(O)}{\|O\|_{2,\sigma}^2}.
+\]
+\end{definition}
+
+Because Theorem~\ref{thm:weighted_comm} is termwise nonnegative for all $O \in \calM_D(\bbC)$, dropping all $\omega \ne 0$ channels immediately yields the $\omega = 0$ witness floor (for both $\kappa$ and $\kappa_{\bbC}$):
+
+\begin{proposition}[Witness lower bound at fixed separation]\label{prop:witness_floor}
+In the setting of Definition~\ref{def:davies} and Definition~\ref{def:lattice} (single channel $S$, or sum over $\alpha\in\calA$), fix $\varepsilon_0 \ge 1$. If there exists $0 \ne O_{\varepsilon_0} \in \calA_{\varepsilon_0}^{\mathrm{sa}}$ such that
+\[
+  R(\varepsilon_0; O_{\varepsilon_0}) := \frac{\|[S(0), O_{\varepsilon_0}]\|_{2,\sigma}^2}{\|O_{\varepsilon_0}\|_{2,\sigma}^2} \;\ge\; c_{\varepsilon_0} > 0,
+\]
+then
+\[
+  \kappa(\varepsilon_0) \;\ge\; \frac{\gamma(0)}{2}\,c_{\varepsilon_0}.
+\]
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:weighted_comm}, every $\omega \ne 0$ term is nonnegative, so $\calE_\sigma(O_{\varepsilon_0}) \ge \frac{\gamma(0)}{2}\|[S(0), O_{\varepsilon_0}]\|_{2,\sigma}^2 \ge \frac{\gamma(0)}{2}c_{\varepsilon_0}\|O_{\varepsilon_0}\|_{2,\sigma}^2$. Dividing by $\|O_{\varepsilon_0}\|_{2,\sigma}^2 > 0$ and taking the supremum over $\calA_{\varepsilon_0}^{\mathrm{sa}}$ completes the proof.
+\end{proof}
+
+\section{Sharp KMS Multiplication, Global Bohr Bounds, and Repaired Spatial Tail Suppression}\label{sec:tails}
+
+\begin{lemma}[Sharp KMS multiplication bound and one-qubit saturation]\label{lem:kms_mul}
+Let $c_\sigma := (\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma))^{1/4}$. For all $X, O \in \calM_D(\bbC)$,
+\begin{equation}\label{eq:kms_mul}
+  \|X O\|_{2,\sigma} \;\le\; \bigl\|\sigma^{1/4} X \sigma^{-1/4}\bigr\|_\infty \|O\|_{2,\sigma} \;\le\; c_\sigma \|X\|_\infty \|O\|_{2,\sigma},
+\end{equation}
+and symmetrically $\|O X\|_{2,\sigma} \le \|\sigma^{-1/4} X \sigma^{1/4}\|_\infty \|O\|_{2,\sigma} \le c_\sigma \|X\|_\infty \|O\|_{2,\sigma}$. Consequently,
+\begin{equation}\label{eq:kms_comm}
+  \bigl\|[X, O]\bigr\|_{2,\sigma}^2 \;\le\; 4 c_\sigma^2 \|X\|_\infty^2 \|O\|_{2,\sigma}^2.
+\end{equation}
+The constant $c_\sigma$ is sharp: on the one-qubit system of Proposition~\ref{prop:qubit_cex} ($q = e^{-\beta\Delta}$), taking $X = \sigma^x$ ($\|X\|_\infty = 1$) and $O = |1\rangle\langle 0|$ yields $\|XO\|_{2,\sigma}/\|O\|_{2,\sigma} = q^{-1/4} = c_\sigma$ (at $q = 1/16$, $\|XO\|_{2,\sigma}^2/\|O\|_{2,\sigma}^2 = 4 = c_\sigma^2 > 1$, refuting the naive bound $\|XO\|_{2,\sigma} \le \|X\|_\infty\|O\|_{2,\sigma}$).
+\end{lemma}
+
+\begin{proof}
+Using $\|A\|_{2,\sigma} = \|\sigma^{1/4} A \sigma^{1/4}\|_2$ (Hilbert--Schmidt norm) and the ideal property $\|AB\|_2 \le \|A\|_\infty \|B\|_2$, we write
+\[
+  \|XO\|_{2,\sigma} = \bigl\|(\sigma^{1/4} X \sigma^{-1/4})(\sigma^{1/4} O \sigma^{1/4})\bigr\|_2 \le \|\sigma^{1/4} X \sigma^{-1/4}\|_\infty \|O\|_{2,\sigma}.
+\]
+Submultiplicativity of $\|\cdot\|_\infty$ gives $\|\sigma^{1/4} X \sigma^{-1/4}\|_\infty \le \|\sigma^{1/4}\|_\infty \|\sigma^{-1/4}\|_\infty \|X\|_\infty = c_\sigma \|X\|_\infty$. Taking adjoints gives the bound for $OX$ since $\|OX\|_{2,\sigma} = \|X^\dagger O^\dagger\|_{2,\sigma}$ and $\|X^\dagger\|_\infty = \|X\|_\infty$. The triangle inequality and $(a+b)^2 \le 2a^2 + 2b^2$ give \eqref{eq:kms_comm}. On one qubit with $X = \sigma^x$ and $O = |1\rangle\langle 0|$, $XO = |0\rangle\langle 0|$, $\|O\|_{2,\sigma}^2 = q^{1/2}/(1+q)$, and $\|XO\|_{2,\sigma}^2 = 1/(1+q)$, so the ratio is $q^{-1/4} = c_\sigma$.
+\end{proof}
+
+Before applying spatial truncation, it is instructive to observe that \emph{untruncated} Bohr operators obey a completely $\lambda_{\min}(\sigma)$-free commutator bound:
+
+\begin{proposition}[$\lambda_{\min}(\sigma)$-free global Bohr commutator bound]\label{prop:global_bohr}
+For every Bohr lowering operator $S_\alpha(\omega)$ and every $O \in \calM_D(\bbC)$,
+\[
+  \bigl\|[S_\alpha(\omega), O]\bigr\|_{2,\sigma}^2 \;\le\; 4\cosh^2\!\left(\frac{\beta\omega}{4}\right)\,\|S_\alpha(\omega)\|_\infty^2\,\|O\|_{2,\sigma}^2,
+\]
+with no dependence on $\lambda_{\min}(\sigma)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:modular}(ii) at $s = \pm 1/4$, $\sigma^{1/4} S_\alpha(\omega) \sigma^{-1/4} = e^{+\beta\omega/4} S_\alpha(\omega)$ and $\sigma^{-1/4} S_\alpha(\omega) \sigma^{1/4} = e^{-\beta\omega/4} S_\alpha(\omega)$. Inserting these exact identities into the first inequality of \eqref{eq:kms_mul} gives $\|S_\alpha(\omega)O\|_{2,\sigma} \le e^{+\beta\omega/4}\|S_\alpha(\omega)\|_\infty\|O\|_{2,\sigma}$ and $\|OS_\alpha(\omega)\|_{2,\sigma} \le e^{-\beta\omega/4}\|S_\alpha(\omega)\|_\infty\|O\|_{2,\sigma}$. Applying the triangle inequality (or equivalently the root-free rational Young inequality $(a+b)^2 \le (1+\rho^2)a^2 + (1+\rho^{-2})b^2$ with $\rho = e^{-\beta\omega/4}$, formalized in Lean~4 as \code{bohr_global_comm_bound_lambda_min_free}) yields $(e^{\beta\omega/4} + e^{-\beta\omega/4})^2 = 4\cosh^2(\beta\omega/4)$.
+\end{proof}
+
+\begin{definition}[Spatial conditional expectation, tail map, and IR exclusion]\label{def:tail_ir}
+In the tensor-lattice setting of Definition~\ref{def:lattice}, for $\varepsilon \ge 1$ define the \emph{normalized partial trace conditional expectation} onto $\Omega_\varepsilon^c = \Lambda\setminus\Omega_\varepsilon$:
+\[
+  \bbE_{<\varepsilon}(X) := \frac{1}{\dim\calH_{\Omega_\varepsilon}}\Tr_{\Omega_\varepsilon}(X) \otimes I_{\Omega_\varepsilon}, \qquad \tail_\varepsilon(X) := X - \bbE_{<\varepsilon}(X).
+\]
+By construction, $\bbE_{<\varepsilon}(X)$ is supported on $\Omega_\varepsilon^c$, so $[\bbE_{<\varepsilon}(X), O] = 0$ identically for every $O \in \calA_\varepsilon$. We say the Davies generator satisfies \emph{infrared (IR) exclusion at $\omega_* > 0$} if $\gamma_\alpha(\omega) = 0$ for all $\alpha \in \calA$ and all $\omega \in \calB$ with $|\omega| < \omega_*$ (in particular, $\gamma_\alpha(0) = 0$). Let $\calB_{\ge\omega_*} := \{\omega \in \calB : |\omega| \ge \omega_*\}$.
+\end{definition}
+
+\begin{lemma}[Norm comparison]\label{lem:norm_comp}
+For every $T \in \calM_D(\bbC)$, $\|T\|_\infty^2 \le \|T\|_2^2 \le \lambda_{\min}(\sigma)^{-1}\|T\|_{2,\sigma}^2$.
+\end{lemma}
+
+\begin{proof}
+In the eigenbasis of $\sigma$, $\|T\|_{2,\sigma}^2 = \sum_{m,n} (p_m p_n)^{1/2} \|\Pi_m T \Pi_n\|_2^2 \ge \lambda_{\min}(\sigma) \sum_{m,n} \|\Pi_m T \Pi_n\|_2^2 = \lambda_{\min}(\sigma)\|T\|_2^2 \ge \lambda_{\min}(\sigma)\|T\|_\infty^2$.
+\end{proof}
+
+\begin{proposition}[Retirement and exact refutation of Version~1's positivity-pinning Lemma~4.6]\label{prop:lemma46_refutation}
+Version~1's Lemma~4.6 decomposed the bare coupling $S = S_{\mathrm{near}} + \delta S_{\mathrm{tail}}$ ($S_{\mathrm{near}} = \bbE_{<\varepsilon}(S)$) and asserted $\calE_\delta(O) = \delta^2\calE_{\mathrm{tail}}(O)$ for $O \in \calA_\varepsilon$. Both possible readings of that lemma fail on interacting two-site TFIM chains $H_S = -J\sigma_0^x\sigma_1^x - h(\sigma_0^z + \sigma_1^z)$ with $\Omega_0 = \{0\}$, $\varepsilon = 1$, $S = \sigma_0^z$, and $O \in \calA_1$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Bare-$S$ truncation fails:} Because $S = \sigma_0^z$ is strictly local on site $0$, $\bbE_{<1}(S) = S$ and $S_{\mathrm{tail}} = 0$, so Version~1 predicts $\calE_\sigma(O) = 0$. Yet for both $(J, h) = (1, 3/2)$ (spectrum $\{-\sqrt{10}, -1, 1, \sqrt{10}\}$) and the Pythagorean chain $(J, h) = (3, 2)$ (integer spectrum $\{-5, -3, 3, 5\}$), $[S(0), \sigma_1^z] \ne 0$ and $[S(\omega), \sigma_1^z] \ne 0$ for the active high-frequency modes, giving strictly positive $\calE_\sigma(\sigma_1^z) > 0$ even under IR exclusion ($\gamma(0)=0$).
+  \item \emph{Bohr-component truncation destroys modular relations and detailed balance:} Decomposing each $S(\omega) = \bbE_{<1}(S(\omega)) + \delta\tail_1(S(\omega))$ breaks $[H_S, \bbE_{<1}(S(0))] = 0$: at $(J, h) = (1, 3/2)$ one obtains the exact nonzero commutator $[\bbE_{<1}(S(0)), H_S] = -\frac{9i}{10}\sigma_0^y \otimes \sigma_1^x$, and at $(J, h) = (3, 2)$ one obtains $[\bbE_{<1}(S(0)), H_S]_{0,3} = -\frac{48}{25} \ne 0$. Hence the deformed generator violates Lemma~\ref{lem:modular}, $\calL_\delta(\sigma) \ne 0$, and Theorem~\ref{thm:weighted_comm} cannot be applied to the truncated generator.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Verified identically over $\bbQ(\sqrt{10})$ and $\bbQ$ in \texttt{src/exact\_verify.py} (Suites~2 and~3) and machine-checked in Lean~4 (\code{counterexample_v1_lemma46_2site_pythagorean_tfim}).
+\end{proof}
+
+Crucially, Theorem~\ref{thm:weighted_comm} makes positivity pinning completely unnecessary: the exact spatial-tail reduction occurs \emph{inside the commutator} of the original detailed-balanced generator!
+
+\begin{theorem}[Exact spatial-tail reduction and repaired envelope suppression]\label{thm:envelope}
+Assume Definition~\ref{def:davies} (single coupling $S$ for notational simplicity; for $|\calA|$ couplings sum over $\alpha$), Definition~\ref{def:tail_ir}, and IR exclusion at $\omega_* > 0$. Let $w_{\sup} := \sup_{\omega \in \calB_{\ge\omega_*}} w(\omega) = \sup_{\omega\in\calB_{\ge\omega_*}} \sqrt{\gamma(\omega)\gamma(-\omega)} < \infty$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Exact tail identity:} For every $O \in \calA_\varepsilon$ (Hermitian or non-Hermitian),
+  \begin{equation}\label{eq:exact_tail}
+    \calE_\sigma(O) \;=\; \frac{1}{2}\sum_{\omega \in \calB_{\ge\omega_*}} w(\omega)\,\bigl\|[\tail_\varepsilon(S(\omega)), O]\bigr\|_{2,\sigma}^2.
+  \end{equation}
+  \item \emph{Operator-norm tail bound:} If $\|\tail_\varepsilon(S(\omega))\|_\infty \le A(1+\varepsilon)^p e^{-\varepsilon/\xi}$ for all $\omega \in \calB_{\ge\omega_*}$ (with $A, \xi > 0$, $p \ge 0$), then
+  \begin{equation}\label{eq:env_op}
+    \kappa(\varepsilon) \;\le\; \kappa_{\bbC}(\varepsilon) \;\le\; C_\infty (1+\varepsilon)^{2p} e^{-2\varepsilon/\xi}, \qquad C_\infty := 2\,|\calB_{\ge\omega_*}|\,w_{\sup}\,c_\sigma^2\,A^2.
+  \end{equation}
+  \item \emph{KMS-norm tail bound:} If instead $\|\tail_\varepsilon(S(\omega))\|_{2,\sigma} \le A(1+\varepsilon)^p e^{-\varepsilon/\xi}$ for all $\omega \in \calB_{\ge\omega_*}$, then
+  \begin{equation}\label{eq:env_kms}
+    \kappa(\varepsilon) \;\le\; \kappa_{\bbC}(\varepsilon) \;\le\; C_{\mathrm{KMS}} (1+\varepsilon)^{2p} e^{-2\varepsilon/\xi}, \qquad C_{\mathrm{KMS}} := 2\,|\calB_{\ge\omega_*}|\,w_{\sup}\,c_\sigma^2\,\lambda_{\min}(\sigma)^{-1}A^2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) For each $\omega \in \calB_{\ge\omega_*}$, write $S(\omega) = \bbE_{<\varepsilon}(S(\omega)) + \tail_\varepsilon(S(\omega))$. Because $\bbE_{<\varepsilon}(S(\omega))$ is supported on $\Omega_\varepsilon^c$ and $O \in \calA_\varepsilon$ is supported on $\Omega_\varepsilon$, we have $[\bbE_{<\varepsilon}(S(\omega)), O] = 0$, hence $[S(\omega), O] = [\tail_\varepsilon(S(\omega)), O]$ identically. Substituting into Theorem~\ref{thm:weighted_comm} (with $\gamma(\omega) = 0$ for $|\omega| < \omega_*$) immediately yields \eqref{eq:exact_tail}.
+(ii) Applying \eqref{eq:kms_comm} of Lemma~\ref{lem:kms_mul} to $X = \tail_\varepsilon(S(\omega))$ gives $\frac{1}{2}\|[\tail_\varepsilon(S(\omega)), O]\|_{2,\sigma}^2 \le 2c_\sigma^2\|\tail_\varepsilon(S(\omega))\|_\infty^2\|O\|_{2,\sigma}^2$. Summing over $\omega \in \calB_{\ge\omega_*}$, bounding $w(\omega) \le w_{\sup}$, inserting the operator-norm tail hypothesis, and dividing by $\|O\|_{2,\sigma}^2$ yields \eqref{eq:env_op}.
+(iii) Applying Lemma~\ref{lem:norm_comp}, $\|\tail_\varepsilon(S(\omega))\|_\infty^2 \le \lambda_{\min}(\sigma)^{-1}\|\tail_\varepsilon(S(\omega))\|_{2,\sigma}^2$, inside (ii) gives \eqref{eq:env_kms}.
+\end{proof}
+
+\begin{remark}[Honest prefactor scaling and comparison with Proposition~\ref{prop:global_bohr}]\label{rem:tradeoff}
+Why does $c_\sigma^2 = (\lambda_{\max}(\sigma)/\lambda_{\min}(\sigma))^{1/2} \le \lambda_{\min}(\sigma)^{-1/2}$ appear in Theorem~\ref{thm:envelope} even though Proposition~\ref{prop:global_bohr} is $\lambda_{\min}(\sigma)$-free? Because spatial truncation $\tail_\varepsilon(S(\omega))$ breaks the Bohr eigenrelation (Proposition~\ref{prop:lemma46_refutation}(b)), forcing the use of the general KMS multiplication constant $c_\sigma$ from Lemma~\ref{lem:kms_mul}. Comparing \eqref{eq:env_op} and \eqref{eq:env_kms}, the operator-norm tail hypothesis saves one exact factor of $\lambda_{\min}(\sigma)^{-1}$ (reducing the worst-case scaling from $\lambda_{\min}(\sigma)^{-3/2}$ to $\lambda_{\min}(\sigma)^{-1/2}$—correcting Version~1's loose phrase ``quadratic improvement''). Note also that $w_{\sup} = \sup_{\omega\in\calB_{\ge\omega_*}}\sqrt{\gamma(\omega)\gamma(-\omega)}$ replaces Version~1's exponentially growing $\sup_\omega \gamma(\omega)e^{+\beta\omega/2}$. Still, both $C_\infty$ and $C_{\mathrm{KMS}}$ grow exponentially with $N\beta$, restricting Theorem~\ref{thm:envelope} strictly to fixed finite $(N, \beta)$.
+\end{remark}
+
+\section{BKM Linearization and the KMS--BKM Coherence-Rate Bridge}\label{sec:bkm}
+
+We now supply the complete definitions, hypotheses, and proofs omitted in Version~1's Section~6, and prove the exact structural bridge linking Sections~\ref{sec:operational}--\ref{sec:tails} to state-side coherence decay.
+
+\begin{definition}[BKM inner product and Bohr perturbation sectors]\label{def:bkm}
+For any full-rank energy-diagonal state $\tau = \sum_{n=1}^M q_n \Pi_n \succ 0$ ($q_n > 0$, $\sum_n q_n \Tr\Pi_n = 1$), the \emph{Bogoliubov--Kubo--Mori (BKM) inner product} on $\calM_D(\bbC)$ is
+\begin{equation}\label{eq:bkm_def}
+  \langle X, Y \rangle_{\mathrm{BKM},\tau} := \int_0^\infty \Tr\bigl(X^\dagger (\tau + tI)^{-1} Y (\tau + tI)^{-1}\bigr)\,dt = \sum_{m,n=1}^M c_{\mathrm{BKM}}(q_m, q_n)\,\Tr(\Pi_m X^\dagger \Pi_n Y),
+\end{equation}
+where the \emph{inverse logarithmic mean} is $c_{\mathrm{BKM}}(a, b) := \frac{\log a - \log b}{a - b}$ for $a \ne b$ and $c_{\mathrm{BKM}}(a, a) := 1/a$. Clearly $\langle\cdot,\cdot\rangle_{\mathrm{BKM},\tau}$ is a strictly positive-definite inner product on $\calM_D(\bbC)$. For each positive Bohr gap $\nu \in \calB_+ := \{\nu \in \calB : \nu > 0\}$, define the \emph{Bohr perturbation sector}
+\[
+  \calX_\nu := \bigl\{ X \in \calM_D(\bbC) : \Pi_m X \Pi_n = 0 \text{ whenever } |E_m - E_n| \ne \nu \bigr\},
+\]
+and the full off-diagonal subspace $\calX_{\mathrm{off}} := \ker\Delta = \bigoplus_{\nu \in \calB_+} \calX_\nu$. Every $X \in \calX_\nu$ ($\nu > 0$) automatically satisfies $\Delta[X] = 0$ and $\Tr(X) = 0$.
+\end{definition}
+
+\begin{proposition}[Second-order BKM linearization of coherence decay]\label{prop:bkm_lin}
+Let $\tau \succ 0$ be energy-diagonal ($\Delta[\tau] = \tau$), let $\calL$ be a GKLS generator with $\calL(\tau) = 0$ and $\calL \circ \Delta = \Delta \circ \calL$, and let $X \in \calX_{\mathrm{off}}$ be a nonzero Hermitian perturbation ($X = X^\dagger \ne 0$, $\Delta[X] = 0$). Set $\rho(\eta) := \tau + \eta X$ for real $|\eta| < \lambda_{\min}(\tau)/\|X\|_\infty$ (so $\rho(\eta) \succ 0$, $\Tr\rho(\eta) = 1$, and $\Delta[\rho(\eta)] = \tau$). Then as $\eta \to 0$:
+\begin{align}
+  C(\rho(\eta)) &= \frac{\eta^2}{2}\langle X, X\rangle_{\mathrm{BKM},\tau} + O(\eta^3), \label{eq:C_quad}\\
+  \dot{C}_{\mathrm{loss}}(\rho(\eta)) &= -\eta^2\RePart\langle X, \calL(X)\rangle_{\mathrm{BKM},\tau} + O(\eta^3), \label{eq:Cdot_quad}\\
+  \frac{\dot{C}_{\mathrm{loss}}(\rho(\eta))}{C(\rho(\eta))} &= \Gamma_{\mathrm{eff}}(X) + O(\eta), \qquad \Gamma_{\mathrm{eff}}(X) := \frac{-2\RePart\langle X, \calL(X)\rangle_{\mathrm{BKM},\tau}}{\langle X, X\rangle_{\mathrm{BKM},\tau}}. \label{eq:gamma_eff}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Because $\Delta[\rho(\eta)] = \tau$ and $\rho(\eta) \succ 0$, $C(\rho(\eta)) = S(\tau + \eta X \| \tau) = \Tr((\tau + \eta X)(\log(\tau + \eta X) - \log\tau))$. The Fréchet derivative of the matrix logarithm on $\calM_D^{++}(\bbC)$ at $\tau$ is $D\log(\tau)[H] = \int_0^\infty (\tau + tI)^{-1} H (\tau + tI)^{-1}\,dt$, and its Taylor expansion is
+\[
+  \log(\tau + \eta X) - \log\tau = \eta\, D\log(\tau)[X] + \frac{\eta^2}{2} D^2\log(\tau)[X, X] + O(\eta^3).
+\]
+Using $\Tr(\tau\,D\log(\tau)[X]) = \Tr(X) = 0$ and differentiating $\Tr(\rho(\eta)(\log\rho(\eta) - \log\tau))$ twice at $\eta = 0$ (noting $\Tr(\tau\,D^2\log(\tau)[X, X]) = -\Tr(X\,D\log(\tau)[X]) = -\langle X, X\rangle_{\mathrm{BKM},\tau}$ by differentiating the identity $\Tr((\tau+sX)D\log(\tau+sX)[X]) = \Tr(X) = 0$ at $s=0$), we obtain \eqref{eq:C_quad}.
+For $\dot{C}_{\mathrm{loss}}$, let $\rho_t(\eta) = e^{t\calL}(\rho(\eta))$. Because $\calL(\tau) = 0$ and $\calL \circ \Delta = \Delta \circ \calL$, we have $\Delta[\calL(\rho(\eta))] = \calL(\Delta[\rho(\eta)]) = \calL(\tau) = 0$ and $\left.\frac{d}{dt}\right|_{t=0}\rho_t(\eta) = \eta\,\calL(X)$. Differentiating $C(\rho_t(\eta)) = \Tr(\rho_t(\eta)\log\rho_t(\eta)) - \Tr(\Delta[\rho_t(\eta)]\log\Delta[\rho_t(\eta)])$ at $t = 0$ (using $\Tr(\calL(X)) = 0$ and $\left.\frac{d}{dt}\right|_{t=0}\Delta[\rho_t(\eta)] = 0$) gives
+\[
+  \dot{C}_{\mathrm{loss}}(\rho(\eta)) = -\Tr\bigl(\eta\,\calL(X)\,\log(\tau + \eta X)\bigr) = -\eta\Tr\bigl(\calL(X)(\log(\tau + \eta X) - \log\tau)\bigr),
+\]
+where $\Tr(\calL(X)\log\tau) = \Tr(\Delta[\calL(X)]\log\tau) = 0$ because $\log\tau$ is energy-diagonal. Inserting $\log(\tau+\eta X) - \log\tau = \eta\,D\log(\tau)[X] + O(\eta^2)$ yields
+\[
+  \dot{C}_{\mathrm{loss}}(\rho(\eta)) = -\eta^2\Tr\bigl(\calL(X)\,D\log(\tau)[X]\bigr) + O(\eta^3) = -\eta^2\RePart\langle X, \calL(X)\rangle_{\mathrm{BKM},\tau} + O(\eta^3),
+\]
+since $X = X^\dagger$ and $\calL(X) = \calL(X)^\dagger$ make the trace real. Finally, $X \ne 0$ implies $\langle X, X\rangle_{\mathrm{BKM},\tau} > 0$, so dividing \eqref{eq:Cdot_quad} by \eqref{eq:C_quad} yields \eqref{eq:gamma_eff}.
+\end{proof}
+
+\begin{corollary}[Eigenmode case]\label{cor:eigenmode}
+If in addition to Proposition~\ref{prop:bkm_lin} one has $\calL(X) = -\frac{\Gamma}{2}X$ for some $\Gamma \in \bbR$, then $\Gamma_{\mathrm{eff}}(X) = \Gamma$ and $\dot{C}_{\mathrm{loss}}(\rho(\eta)) = \Gamma\,C(\rho(\eta)) + O(\eta^3)$.
+\end{corollary}
+
+\begin{remark}[Necessity of {$\Delta[X] = 0$} ($\nu > 0$)]\label{rem:nu0}
+Version~1 omitted the hypotheses $X = X^\dagger \ne 0$ and $\Delta[X] = 0$ (i.e., $\nu > 0$). If $X \in \calX_0$ is energy-diagonal, then $\Delta[X] = X$ and $\Delta[\tau + \eta X] = \tau + \eta X$, so $C(\tau + \eta X) \equiv 0$ identically and the ratio $\dot{C}_{\mathrm{loss}}/C$ is $0/0$ undefined (formalized in Lean~4 as \code{counterexample_prop61_omega0_vanishing}).
+\end{remark}
+
+We now prove the central structural bridge uniting the operator-side KMS Dirichlet form $\calE_\sigma(O)$ with the state-side BKM coherence decay rate $\Gamma_{\mathrm{eff}}(X)$.
+
+\begin{theorem}[Exact KMS--BKM Coherence-Rate Bridge]\label{thm:bridge}
+Let $\calL$ be a finite-dimensional Davies generator (Definition~\ref{def:davies}) with Gibbs state $\sigma = e^{-\beta H_S}/Z$, and define the KMS density-to-observable isomorphism $\calJ_\sigma(O) := \sigma^{1/2} O \sigma^{1/2}$ and the dimensionless Bohr factor
+\begin{equation}\label{eq:phi_def}
+  \phi(x) := \frac{x/2}{\sinh(x/2)} \in (0, 1] \qquad (x > 0,\quad \phi(0) := 1).
+\end{equation}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Bohr-sector invariance:} $\calL(\calX_\nu) \subseteq \calX_\nu$ and $\calL^\dagger(\calX_\nu) \subseteq \calX_\nu$ for every $\nu \in \calB_+$. Moreover, the dissipator satisfies $\calL_{\mathrm{diss}}(\calJ_\sigma(O)) = \calJ_\sigma(\calL_{\mathrm{diss}}^\dagger(O))$ for all $O \in \calM_D(\bbC)$.
+  \item \emph{Exact sector inner-product scaling:} For any fixed $\nu \in \calB_+$ and any $O, Q \in \calX_\nu$ with $X = \calJ_\sigma(O)$ and $Y = \calJ_\sigma(Q)$,
+  \begin{equation}\label{eq:bkm_kms_scale}
+    \langle X, Y \rangle_{\mathrm{BKM},\sigma} \;=\; \phi(\beta\nu)\,\langle O, Q \rangle_\sigma.
+  \end{equation}
+  \item \emph{Exact single-sector rate identity:} For any nonzero Hermitian $O \in \calX_\nu$ ($\nu \in \calB_+$) and $X = \calJ_\sigma(O) \in \calX_\nu$, the factor $\phi(\beta\nu) > 0$ cancels identically, yielding
+  \begin{equation}\label{eq:single_sector_bridge}
+    \Gamma_{\mathrm{eff}}(X) \;=\; 2\,\frac{\calE_\sigma(O)}{\|O\|_{2,\sigma}^2} \;=\; \frac{\sum_{\alpha\in\calA}\sum_{\omega\in\calB} w_\alpha(\omega)\,\|[S_\alpha(\omega), O]\|_{2,\sigma}^2}{\|O\|_{2,\sigma}^2}.
+  \end{equation}
+  \item \emph{Two-sided multi-sector comparison:} For an arbitrary nonzero Hermitian off-diagonal perturbation $X = \sum_{\nu \in \calB_+} X_\nu \in \calX_{\mathrm{off}}$ with $O = \calJ_\sigma^{-1}(X) = \sum_{\nu\in\calB_+} O_\nu$,
+  \begin{equation}\label{eq:multi_sector_bridge}
+    2\,\phi(\beta\Delta_{\max})\,\frac{\calE_\sigma(O)}{\|O\|_{2,\sigma}^2} \;\le\; \Gamma_{\mathrm{eff}}(X) \;\le\; \frac{2}{\phi(\beta\Delta_{\max})}\,\frac{\calE_\sigma(O)}{\|O\|_{2,\sigma}^2}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) If $X = \Pi_m X \Pi_n$ has $E_m - E_n = \pm\nu$, then $S_\alpha(\omega) X S_\alpha(\omega)^\dagger$ maps $E_m \mapsto E_m - \omega$ and $E_n \mapsto E_n - \omega$, leaving the difference $(E_m - \omega) - (E_n - \omega) = E_m - E_n = \pm\nu$ invariant; the same holds for $\{S_\alpha(\omega)^\dagger S_\alpha(\omega), X\}$ and $-i[H_{\mathrm{LS}}, X]$ because both operators commute with $H_S$. By KMS symmetry of $\calL_{\mathrm{diss}}$ ($\langle A, \calL_{\mathrm{diss}}^\dagger(B)\rangle_\sigma = \langle \calL_{\mathrm{diss}}^\dagger(A), B\rangle_\sigma$, direct from Lemma~\ref{lem:modular}(ii) and \eqref{eq:kms_rates}), $\Tr(A^\dagger \calL_{\mathrm{diss}}(\calJ_\sigma(O))) = \Tr(\calL_{\mathrm{diss}}^\dagger(A)^\dagger \calJ_\sigma(O)) = \langle \calL_{\mathrm{diss}}^\dagger(A), O\rangle_\sigma = \langle A, \calL_{\mathrm{diss}}^\dagger(O)\rangle_\sigma = \Tr(A^\dagger \calJ_\sigma(\calL_{\mathrm{diss}}^\dagger(O)))$ for all $A$, hence $\calL_{\mathrm{diss}}(\calJ_\sigma(O)) = \calJ_\sigma(\calL_{\mathrm{diss}}^\dagger(O))$.
+(b) For any $(m, n)$ with $|E_m - E_n| = \nu > 0$, we have $p_m / p_n = e^{-\beta(E_m - E_n)} = e^{\mp\beta\nu}$, so
+\[
+  c_{\mathrm{BKM}}(p_m, p_n)\,(p_m p_n)^{1/2} = \frac{\log(p_m/p_n)}{\sqrt{p_m/p_n} - \sqrt{p_n/p_m}} = \frac{\beta\nu/2}{\sinh(\beta\nu/2)} = \phi(\beta\nu),
+\]
+independent of $(m, n)$! Substituting $X = \sigma^{1/2}O\sigma^{1/2}$ and $Y = \sigma^{1/2}Q\sigma^{1/2}$ into \eqref{eq:bkm_def} gives
+\begin{align*}
+  \langle X, Y\rangle_{\mathrm{BKM},\sigma}
+    &= \sum_{|E_m-E_n|=\nu} c_{\mathrm{BKM}}(p_m, p_n)\,(p_m p_n)\,\Tr(\Pi_m O^\dagger \Pi_n Q) \\
+    &= \phi(\beta\nu)\sum_{|E_m-E_n|=\nu}(p_m p_n)^{1/2}\Tr(\Pi_m O^\dagger\Pi_n Q)
+     = \phi(\beta\nu)\langle O, Q\rangle_\sigma.
+\end{align*}
+(c) The Lamb shift satisfies $\RePart\langle X, -i[H_{\mathrm{LS}}, X]\rangle_{\mathrm{BKM},\sigma} = \phi(\beta\nu)\RePart\langle O, -i[H_{\mathrm{LS}}, O]\rangle_\sigma = 0$ by Lemma~\ref{lem:lamb}. Using (a) and (b) with $Q = \calL_{\mathrm{diss}}^\dagger(O) \in \calX_\nu$, we have $-\RePart\langle X, \calL(X)\rangle_{\mathrm{BKM},\sigma} = \phi(\beta\nu)\calE_\sigma(O)$ and $\langle X, X\rangle_{\mathrm{BKM},\sigma} = \phi(\beta\nu)\|O\|_{2,\sigma}^2$. Dividing cancels $\phi(\beta\nu) > 0$ identically and yields \eqref{eq:single_sector_bridge}.
+(d) Distinct sectors $\calX_\nu$ are orthogonal under both $\langle\cdot,\cdot\rangle_{\mathrm{BKM},\sigma}$ and $\langle\cdot,\cdot\rangle_\sigma$ and are invariant under $\calL$, so $\langle X, X\rangle_{\mathrm{BKM},\sigma} = \sum_{\nu\in\calB_+} \phi(\beta\nu)\|O_\nu\|_{2,\sigma}^2$ and $-\RePart\langle X, \calL(X)\rangle_{\mathrm{BKM},\sigma} = \sum_{\nu\in\calB_+} \phi(\beta\nu)\calE_\sigma(O_\nu)$ with $\calE_\sigma(O_\nu) \ge 0$. Since $x \mapsto \phi(x)$ is strictly decreasing on $(0, \infty)$ with $\phi(\beta\Delta_{\max}) \le \phi(\beta\nu) \le 1$, bounding numerator and denominator termwise yields \eqref{eq:multi_sector_bridge}.
+\end{proof}
+
+\begin{corollary}[End-to-end operational witness and envelope bridge]\label{cor:op_bridge}
+Let $0 \ne O \in \calA_\varepsilon^{\mathrm{sa}} \cap \calX_\nu$ ($\nu \in \calB_+$) and $X := \calJ_\sigma(O)$, $\rho(\eta) := \sigma + \eta X$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Upper rate envelope:} Under the hypotheses of Theorem~\ref{thm:envelope}(ii), $\Gamma_{\mathrm{eff}}(X) \le 2\kappa(\varepsilon) \le 2 C_\infty (1+\varepsilon)^{2p} e^{-2\varepsilon/\xi}$.
+  \item \emph{Lower witness floor:} If $\|[S(0), O]\|_{2,\sigma}^2 / \|O\|_{2,\sigma}^2 \ge c_\varepsilon > 0$, then $\Gamma_{\mathrm{eff}}(X) \ge \gamma(0)\,c_\varepsilon$. Conditionally on Theorem~\ref{thm:maint} (with $\Ctrl(\rho(\eta))\ne\emptyset$ and $\Ctrl(\sigma)\ne\emptyset$), for sufficiently small $|\eta| > 0$,
+  \[
+    P_{\mathrm{extra}}(\sigma + \eta X) \;\ge\; k_B T\,\bigl(\gamma(0)\,c_\varepsilon + O(\eta)\bigr)\,C(\sigma + \eta X).
+  \]
+\end{enumerate}
+\end{corollary}
+
+\section{Exact Rational Benchmarks and Finite-Size TFIM Witness Diagnostics}\label{sec:tfim}
+
+\subsection{Exact rational benchmarks (zero floating-point arithmetic)}
+
+To verify every algebraic identity, counterexample, and bridge formula without floating-point rounding, we analyze two exact finite-dimensional lattice benchmarks in \texttt{src/exact\_verify.py} (AST-audited zero-float SymPy/Fraction):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Pythagorean two-site TFIM ($J = 3, h = 2$):} $H_S = -3\sigma_0^x\sigma_1^x - 2(\sigma_0^z + \sigma_1^z)$ has exact integer spectrum $\{-5, -3, +3, +5\}$ (since $\sqrt{J^2 + (2h)^2} = \sqrt{9 + 16} = 5$) and strictly rational spectral projectors $\Pi_n \in \calM_4(\bbQ)$. Setting $u := e^{-\beta/4} = 1/2$ ($\beta = 4\ln 2$), all Gibbs weights, Bohr operators $S(\omega)$ for $S = \sigma_0^z$ (active frequencies $\omega \in \{0, \pm 6, \pm 10\}$), KMS norms, Dirichlet forms, and single-sector rates $\Gamma_{\mathrm{eff}}(X)$ are \emph{exact rational numbers}. Table~\ref{tab:exact_bench} reports representative verified values, confirming exact equality $\Gamma_{\mathrm{eff}}(X) = 2\calE_\sigma(O)/\|O\|_{2,\sigma}^2$ across all four Bohr sectors $\nu \in \{2, 6, 8, 10\}$ (exact cancellation of $\ln 2$).
+  \item \textbf{Degenerate three-qubit Ising model (multi-channel):} $H_S = -\sigma_0^z\sigma_1^z - \sigma_1^z\sigma_2^z$ (eigenvalues $-2, 0, +2$ with degeneracies $2, 4, 2$) with two couplings $S_1 = \sigma_0^x$, $S_2 = \sigma_0^z$ ($\gamma_1(2)=1, \gamma_1(-2)=2^{-8}, \gamma_2(0)=3/2$) and $O = \sigma_0^y\otimes\sigma_1^x\otimes\sigma_2^x$ confirms $\calL(\sigma)=0$, degenerate block-pinching $[S_2(0), H_S]=0$, and exact agreement $\calE_\sigma(O) = 775/257$ with Theorem~\ref{thm:weighted_comm}.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Exact zero-float rational benchmarks from \texttt{src/exact\_verify.py} (\texttt{data/exact\_tables.json}).}
+\label{tab:exact_bench}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Benchmark / Quantity} & \textbf{Exact rational value} & \textbf{Verified theorem / refutation} \\
+\midrule
+1-qubit ($q=1/16$): $\calE_\sigma(|0\rangle\langle 0|)$ vs.\ v1 unweighted & $1/17$ vs.\ $1/8$ (rel.\ err.\ $9/8$) & Prop.~\ref{prop:qubit_cex}(a); Lean Thm.~27 \\
+1-qubit ($q=1/4$): v1 raising sign on $|0\rangle\langle 0|-2I$ & $-7/10 < 0$ & Prop.~\ref{prop:qubit_cex}(b); Lean Thm.~28 \\
+1-qubit ($q=1/16$): wrong $e^{+\beta\omega/2}$ on $|1\rangle\langle 1|$, $|0\rangle\langle 0|$ & $16/17$, $1/272$ (exact: $1/17$) & Prop.~\ref{prop:qubit_cex}(c); Lean Thm.~29 \\
+1-qubit ($q=1/16$): $\|\sigma^x |1\rangle\langle 0|\|_{2,\sigma}^2 / \||1\rangle\langle 0|\|_{2,\sigma}^2$ & $4 = c_\sigma^2 > 1$ & Lem.~\ref{lem:kms_mul}; Lean Thm.~30 \\
+2-site TFIM ($J=1, h=3/2$): $[\bbE_{<1}(S(0)), H_S]$ & $-\frac{9i}{10}(\sigma_0^y \otimes \sigma_1^x) \ne 0$ & Prop.~\ref{prop:lemma46_refutation}(b) \\
+2-site Pyth.\ TFIM ($J=3, h=2$): $R(\varepsilon=1; \sigma_1^x), R(1; \sigma_1^y)$ & $16/25$, $16/25$ (exact, $\beta$-indep.) & Prop.~\ref{prop:witness_floor}; Suite~2 \\
+2-site Pyth.\ TFIM: $[\bbE_{<1}(S(0)), H_S]_{0,3}$, $[S(0), \sigma_1^x]_{0,1}$ & $-48/25$, $16/25$ & Prop.~\ref{prop:lemma46_refutation}; Lean Thm.~31 \\
+2-site Pyth.\ TFIM: $\Gamma_{\mathrm{eff}}(X_6) = 2\calE_\sigma(O_6)/\|O_6\|_{2,\sigma}^2$ & $16777217/16777216$ (exact match) & Thm.~\ref{thm:bridge}(c); Suite~2 \\
+3-qubit degenerate Ising (2 channels): $\calE_\sigma(\sigma_0^y\sigma_1^x\sigma_2^x)$ & $775/257$ (exact match) & Thm.~\ref{thm:weighted_comm}; Suite~4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Finite-size open-chain TFIM witness diagnostics (\texorpdfstring{$N \in \{4, 6, 8, 10, 12\}$}{N = 4..12})}
+
+We consider the open-boundary transverse-field Ising chain on $N$ qubits with $0$-based site indexing $\Lambda = \{0, 1, \dots, N-1\}$:
+\begin{equation}\label{eq:tfim}
+  H_S \;=\; -J\sum_{j=0}^{N-2} \sigma_j^x \sigma_{j+1}^x \;-\; h\sum_{j=0}^{N-1} \sigma_j^z, \qquad J = 1.0,\quad h = 1.5,
+\end{equation}
+with single-site coupling $S = \sigma_{j_0}^z$ at $j_0 := \lfloor N/2 \rfloor$ ($\Omega_0 = \{j_0\}$). At each separation $\varepsilon \ge 1$ with at least one valid site $k \in \{j_0 - \varepsilon, j_0 + \varepsilon\} \cap \Lambda$, we optimize the $\omega = 0$ witness ratio over single-site Pauli operators $O \in \{\sigma_k^x, \sigma_k^y, \sigma_k^z\}$:
+\[
+  R_{\mathrm{opt}}(\varepsilon) := \max_{\substack{k \in \{j_0\pm\varepsilon\}\cap\Lambda \\ \mu \in \{x, y, z\}}} \frac{\bigl\|[S(0), \sigma_k^\mu]\bigr\|_{2,\sigma}^2}{\|\sigma_k^\mu\|_{2,\sigma}^2}.
+\]
+By Proposition~\ref{prop:witness_floor}, $\kappa(\varepsilon) \ge \frac{\gamma(0)}{2} R_{\mathrm{opt}}(\varepsilon)$ whenever $\gamma(0) > 0$. Notice that for $0$-based indexing with even $N$ ($j_0 = N/2$), the maximum attainable separation is $\varepsilon_{\max} = j_0 = N/2$ (reached at site $k = 0$), explaining why curves terminate at $\varepsilon = 2, 3, 4, 5$ for $N = 4, 6, 8, 10$ respectively.
+
+Exploiting exact $\mathbb{Z}_2$ spin-flip parity ($\prod_{j=0}^{N-1}\sigma_j^z = \pm 1$), \texttt{scripts/generate\_figures.py} computes exact diagonalization across $N \in \{4, 6, 8, 10, 12\}$ and $\beta \in \{0.5, 1.0\}$ with energy-grouping tolerance $10^{-10}$. At $(J, h) = (1.0, 1.5)$ the finite open-chain spectrum is non-degenerate within $10^{-10}$ for all $N \in \{4,6,8,10,12\}$, yielding $\|[S(0), H_S]\|_F = 0.0$ exactly. Table~\ref{tab:tfim_ed} and Figure~\ref{fig:tfim_sweep} report the full diagnostic sweep, while Figure~\ref{fig:bohr_bkm} illustrates both the exact-vs-v1 one-qubit Dirichlet comparison and the universal KMS--BKM bridge envelope $\phi(x)$.
+
+\begin{table}[t]
+\centering
+\caption{Finite-size open-chain TFIM exact-diagonalization witness ratios $R_{\mathrm{opt}}(\varepsilon)$ at $J=1.0, h=1.5$, $j_0=\lfloor N/2\rfloor$, $S=\sigma_{j_0}^z$ (floating-point ED diagnostics from \texttt{data/tfim\_ed\_diagnostics.json}; maximizing Pauli in parentheses).}
+\label{tab:tfim_ed}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$N$ & $\beta$ & $\varepsilon=1$ & $\varepsilon=2$ & $\varepsilon=3$ & $\varepsilon=4$ & $\varepsilon=5$ \\
+\midrule
+4  & 0.5 & 0.4176 ($Y$) & 0.1821 ($X$) & ---          & ---          & ---          \\
+4  & 1.0 & 0.3453 ($Y$) & 0.2040 ($X$) & ---          & ---          & ---          \\
+6  & 0.5 & 0.2601 ($Y$) & 0.1394 ($Y$) & 0.0865 ($X$) & ---          & ---          \\
+6  & 1.0 & 0.1979 ($Y$) & 0.1251 ($X$) & 0.0911 ($X$) & ---          & ---          \\
+8  & 0.5 & 0.1843 ($Y$) & 0.1137 ($Y$) & 0.0855 ($Y$) & 0.0512 ($X$) & ---          \\
+8  & 1.0 & 0.1346 ($Y$) & 0.0886 ($X$) & 0.0684 ($Y$) & 0.0531 ($X$) & ---          \\
+10 & 0.5 & 0.1416 ($Y$) & 0.0944 ($Y$) & 0.0768 ($Y$) & 0.0569 ($Y$) & 0.0340 ($X$) \\
+10 & 1.0 & 0.0999 ($X$) & 0.0696 ($X$) & 0.0551 ($Y$) & 0.0461 ($Y$) & 0.0352 ($X$) \\
+12 & 0.5 & 0.1147 ($Y$) & 0.0807 ($Y$) & 0.0681 ($Y$) & 0.0548 ($Y$) & 0.0406 ($Y$) \\
+12 & 1.0 & 0.0793 ($X$) & 0.0575 ($X$) & 0.0465 ($Y$) & 0.0397 ($Y$) & 0.0331 ($Y$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_tfim_witness_sweep.pdf}
+\caption{Finite-size open-chain TFIM witness diagnostics ($J = 1.0, h = 1.5, j_0 = \lfloor N/2\rfloor, S = \sigma_{j_0}^z$). (a) Optimal single-site Pauli witness ratio $R_{\mathrm{opt}}(\varepsilon)$ versus site separation $\varepsilon$ for $N \in \{6,8,10,12\}$ and $\beta \in \{0.5, 1.0\}$. (b) Finite-size decay of $R_{\mathrm{opt}}(\varepsilon)$ with chain length $N$ at fixed $\varepsilon \in \{1, 2, 3\}$, exhibiting an approximately $1/N$-like decay trend consistent with finite-size quasiparticle delocalization; no $N \to \infty$ persistence is claimed.}
+\label{fig:tfim_sweep}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_bohr_and_kms_bkm.pdf}
+\caption{(a) Comparison on the one-qubit Davies model ($H_S = \operatorname{diag}(0, \Delta)$, $S = \sigma^x$) between the exact weighted commutator identity (Theorem~\ref{thm:weighted_comm}) and Version~1's unweighted and wrong-sign ($e^{+\beta\omega/2}$) formulas across $\beta\Delta \in [0.05, 3.5]$. (b) Universal KMS-to-BKM Bohr factor $\phi(x) = \frac{x/2}{\sinh(x/2)}$ governing Theorem~\ref{thm:bridge}: single-sector perturbations ($\calX_\nu$) satisfy exact equality $\Gamma_{\mathrm{eff}}(X)/(2\calE_\sigma(O)/\|O\|_{2,\sigma}^2) = 1$, while arbitrary multi-sector off-diagonal perturbations lie strictly within $[\phi(\beta\Delta_{\max}), \phi(\beta\Delta_{\max})^{-1}]$.}
+\label{fig:bohr_bkm}
+\end{figure}
+
+Two empirical features of Table~\ref{tab:tfim_ed} and Figure~\ref{fig:tfim_sweep} warrant candid emphasis: (1) at fixed $(N, \beta)$, $R_{\mathrm{opt}}(\varepsilon)$ stays strictly positive across the entire chain (e.g., $R_{\mathrm{opt}}(5) = 0.0331$ at $N = 12, \beta = 1.0$), showing that the $\omega = 0$ secular channel establishes a non-vanishing finite-size witness floor even at maximal bulk-to-boundary separation; (2) at fixed $\varepsilon$, $R_{\mathrm{opt}}(\varepsilon)$ decreases roughly as $1/N$ across $N \in \{4,6,8,10,12\}$ (e.g., at $\varepsilon=1, \beta=1.0$, $0.3453 \to 0.1979 \to 0.1346 \to 0.0999 \to 0.0793$), reinforcing why our theorems are stated strictly at finite $N$ with no thermodynamic-limit extrapolation.
+
+\section{Lean~4 Formalization and Verification Boundary}\label{sec:formal}
+
+To guarantee transparent auditability, every algebraic result and counterexample in this manuscript is backed by a two-layer machine-checked artifact in \url{https://github.com/lluiseriksson/davies-interface-tfim-v2} (release \texttt{v1.0.0}, MIT license):
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization} (\code{lean/DaviesInterfaceLemmas.lean}, \code{lean/AuditAxioms.lean}):
+  Built from scratch over a quotient-defined exact rational ordered field \texttt{RatQ} and finite-dimensional real matrices \texttt{Mat D := Fin D -> Fin D -> RatQ} with zero external dependencies, compiled with \texttt{-DwarningAsError=true}, \texttt{0 sorry}, \texttt{0 warnings}, and \texttt{0 native\_decide}. Running \texttt{lake env lean} on \texttt{lean/AuditAxioms.lean} with \texttt{-DwarningAsError=true} confirms that all \textbf{39 audited theorems} (3 rational/matrix core lemmas and 36 domain and counterexample theorems) depend strictly on standard Lean axioms within \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{AST-audited zero-float Python/SymPy verification suite} (\code{src/ast_zero_float_audit.py}, \code{src/exact_verify.py}, \code{tests/test_exact_verify.py}):
+  Verifies all 5 exact suites (1-qubit counterexamples, 2-site Pythagorean TFIM including exact symbolic $\ln 2$ BKM cancellation across $\nu \in \{2,6,8,10\}$, 2-site standard TFIM over $\bbQ(\sqrt{10})$, degenerate 3-qubit two-channel Ising model, and exact \texttt{Fraction} scaling tables) with \textbf{0 floating-point constructs} (enforced by AST scan) and \textbf{6/6 passing \texttt{pytest -W error}} tests.
+\end{enumerate}
+
+\paragraph{Explicit Lean~4 formalization boundary and hypotheses.}
+Table~\ref{tab:boundary} maps every claim of the paper to its exact verification tier. In particular, we explicitly note the exact scope of the Lean~4 module so its assumptions can be audited directly from this manuscript:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item The Lean~4 theorems work over \emph{real} finite-dimensional matrices \texttt{Mat D} over \texttt{RatQ} in the energy eigenbasis (where $\sigma^{1/2} = \operatorname{diag}(s)$ with $s_i > 0$, $\sigma = \operatorname{diag}(s_i^2)$, and $\sigma^{1/4} = \operatorname{diag}(q_i)$ with $s_i = q_i^2$). Complex Hermitian generalizations (including imaginary phases in $i[H_{\mathrm{LS}}, O]$ and complex Paulis $\sigma^y$) are proved analytically in Sections~\ref{sec:davies}--\ref{sec:bkm} and cross-checked symbolically in complex SymPy matrices (\texttt{src/exact\_verify.py}).
+  \item A Bohr pair is packaged by \texttt{BohrPair D s} carrying \texttt{S : Mat D}, \texttt{r : RatQ} ($r > 0$), \texttt{g : RatQ} ($g \ge 0$), and the modular axiom \texttt{hmod} ($r\,\operatorname{diag}(s)S = S\operatorname{diag}(s)$), with derived \texttt{Sdag := mTrans S}, \texttt{gMinus := g * r * r}, and \texttt{weight := g * r}.
+  \item Operator-norm bounds are formalized without square roots via \texttt{HasOpNormSqBound A M\_sq} ($\forall v,\ \mathrm{vecNormSq}(Av) \le M_{\mathrm{sq}}\,\mathrm{vecNormSq}(v)$), and the $\lambda_{\min}$-free global Bohr bound (\code{bohr_global_comm_bound_lambda_min_free}) uses the root-free rational Young inequality \code{RatQ.weighted_young_sq}.
+  \item The analytic Fréchet Taylor expansion of $\log(\tau + \eta X)$ in Proposition~\ref{prop:bkm_lin} and the transcendental factor $\phi(\beta\nu) = (\beta\nu/2)/\sinh(\beta\nu/2)$ are proved analytically in Section~\ref{sec:bkm} (and verified symbolically with exact \texttt{sympy.log} on the Pythagorean TFIM); Lean~4 formalizes the exact algebraic cancellation of any positive constant sector weight $\phi > 0$ (\code{kms_bkm_single_sector_rate_identity}) and the multi-sector comparison (\code{kms_bkm_multisector_comparison}).
+  \item The $N \in \{4, 6, 8, 10, 12\}$ TFIM diagnostics in Table~\ref{tab:tfim_ed} and Figure~\ref{fig:tfim_sweep} are floating-point exact diagonalization (\texttt{scripts/generate\_figures.py}), kept strictly separate from the zero-float verification suite.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Exact verification boundary mapping manuscript results to Lean~4.36.0 (39 audited theorems), zero-float SymPy (5 suites, 6/6 pytest), analytic proof, and floating-point ED.}
+\label{tab:boundary}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
+\toprule
+\textbf{Manuscript result} & \textbf{Lean~4.36.0 theorem(s) (\texttt{RatQ}, real \texttt{Mat D})} & \textbf{SymPy / Analytic / ED tier} \\
+\midrule
+Lem.~\ref{lem:modular} (modular \& $\calL(\sigma)=0$) & \tcode{StS_commutes_with_s}, \tcode{SSt_commutes_with_s}, \tcode{pair_gibbs_stationary} & Complex SymPy Suites 1--4; analytic proof \\
+Lem.~\ref{lem:lamb} (Lamb-shift vanishing) & \tcode{lambShift_dirichlet_zero} (real symmetric $O$) & Complex SymPy Suites 1--2; analytic proof \\
+Lem.~\ref{lem:omega0} ($\omega=0$ identity) & \tcode{omega0_dirichlet_identity} & Complex SymPy Suites 2, 4 \\
+Thm.~\ref{thm:weighted_comm} (weighted commutator) & \tcode{pair_exact_weighted_commutator_identity}, \tcode{davies_full_weighted_commutator_identity} & Complex SymPy Suites 1--4 (Herm.\ \& non-Herm.) \\
+Prop.~\ref{prop:qubit_cex} (1-qubit counterex.) & \tcode{counterexample_v1_unweighted_qubit}, \tcode{counterexample_v1_wrong_sign_neg_dirichlet}, \tcode{counterexample_v1_wrong_boltzmann_factor} & Zero-float SymPy Suite 1 \\
+Prop.~\ref{prop:witness_floor} ($\omega=0$ witness floor) & \tcode{witness_floor_lower_bound} & SymPy Suite 2; ED Table~\ref{tab:tfim_ed} \\
+Lem.~\ref{lem:kms_mul} (KMS mult.\ \& saturation) & \tcode{kms_left_mul_bound}, \tcode{kms_right_mul_bound}, \tcode{kms_comm_bound}, \tcode{counterexample_kms_mul_saturation} & Zero-float SymPy Suite 1 \\
+Prop.~\ref{prop:global_bohr} ($\lambda_{\min}$-free global) & \tcode{bohr_global_comm_bound_lambda_min_free} & Zero-float SymPy Suite 2 \\
+Prop.~\ref{prop:lemma46_refutation} (Lem.~4.6 refutation) & \tcode{counterexample_v1_lemma46_2site_pythagorean_tfim} & Zero-float SymPy Suites 2--3 ($\bbQ$ \& $\bbQ(\sqrt{10})$) \\
+Thm.~\ref{thm:envelope} (tail suppression) & \tcode{near_tail_commutator_reduction}, \tcode{envelope_suppression_op_tail}, \tcode{envelope_suppression_kms_tail} & Zero-float SymPy Suites 2, 5 \\
+Prop.~\ref{prop:bkm_lin}, Cor.~\ref{cor:eigenmode}, Rem.~\ref{rem:nu0} & \tcode{eigenmode_rate_identity}, \tcode{counterexample_prop61_omega0_vanishing} & Analytic Fréchet proof (Sec.~\ref{sec:bkm}) \\
+Thm.~\ref{thm:bridge}, Cor.~\ref{cor:op_bridge} (Bridge) & \tcode{bohr_sector_invariance_jump}, \tcode{kms_bkm_sector_inner_scaling}, \tcode{kms_bkm_single_sector_rate_identity}, \tcode{kms_bkm_multisector_comparison}, \tcode{operational_witness_rate_bridge} & Exact symbolic $\ln 2$ SymPy Suite 2 ($\nu\in\{2,6,8,10\}$); Thm.~\ref{thm:maint} imported \\
+Sec.~\ref{sec:tfim} TFIM sweep ($N=4..12$) & N/A (numerical diagnostic) & Floating-point parity-blocked ED (\tcode{generate_figures.py}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions and Reproducibility}\label{sec:conclusions}
+
+We have delivered a self-contained, mathematically repaired, and machine-verified Version~2 of \texttt{ARR-2026-79JR2RMHHP93RVAD}. Fixing the Bohr/KMS sign convention uncovered a cleaner exact identity—Theorem~\ref{thm:weighted_comm}, expressing the full finite-dimensional Davies KMS Dirichlet form as a termwise-nonnegative weighted sum of plain commutators—which simultaneously repairs the $\omega=0$ witness floor (Proposition~\ref{prop:witness_floor}) and eliminates Version~1's flawed positivity-pinning lemma in favor of a three-line spatial tail reduction (Theorem~\ref{thm:envelope}). Coupled with the new KMS--BKM Coherence-Rate Bridge (Theorem~\ref{thm:bridge}), this connects the operator-side separation envelope $\kappa(\varepsilon)$ and witness floor $R_{\mathrm{opt}}(\varepsilon)$ directly to linearized state-side coherence decay $\Gamma_{\mathrm{eff}}(X)$ and (conditionally) to excess maintenance power.
+
+\paragraph{Reproducibility commands.}
+All artifacts are archived at \url{https://github.com/lluiseriksson/davies-interface-tfim-v2} (tag \texttt{v1.0.0}) with automated GitHub Actions CI:
+{\small
+\begin{verbatim}
+lake build
+lake env lean -DwarningAsError=true lean/AuditAxioms.lean
+python src/ast_zero_float_audit.py && python src/exact_verify.py
+pytest -W error -v && python scripts/generate_figures.py
+\end{verbatim}
+}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
